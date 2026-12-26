@@ -78,25 +78,87 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--slate-200);
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .mascot-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--teal-200);
+      background: var(--teal-50);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    .mascot-btn:active { transform: scale(0.92); }
+    .mascot-btn.wiggle { animation: wiggle 0.5s ease; }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.1); }
+      50% { transform: rotate(10deg) scale(1.1); }
+      75% { transform: rotate(-6deg) scale(1.04); }
+    }
+
+    @keyframes gentleHop {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3.5px); }
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -16; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .walker-bob {
+      animation: gentleHop 1.5s ease-in-out infinite;
+    }
+
+    .trail-anim {
+      animation: dashFlow 0.9s linear infinite;
+    }
+
+    .float-slow {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
     .hdr-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--slate-900);
       letter-spacing: -0.02em;
       line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hdr-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--slate-500);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hdr-btn {
@@ -106,7 +168,7 @@
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
-      padding: 7px 11px;
+      padding: 7px 10px;
       border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
@@ -193,13 +255,31 @@
       gap: 10px;
     }
 
+    .hotel-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hotel-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--slate-100);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
     .hotel-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--slate-900);
     }
     .hotel-addr {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--slate-500);
       margin-top: 2px;
     }
@@ -248,7 +328,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
     .day-banner-title { font-size: 15px; font-weight: 700; color: var(--slate-900); }
     .day-banner-sub { font-size: 12px; color: var(--slate-500); margin-top: 1px; }
@@ -319,6 +399,23 @@
     }
 
     .svg-node { cursor: pointer; }
+
+    #map-walker {
+      transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .map-hint-bar {
+      padding: 7px 14px;
+      background: var(--teal-50);
+      border-bottom: 1px solid var(--teal-100);
+      font-size: 12px;
+      color: var(--teal-800);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     .map-legend-row {
       display: flex;
@@ -451,8 +548,8 @@
     .b-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; gap: 8px; }
     .b-head span { color: var(--slate-600); }
     .b-head strong { color: var(--slate-900); white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .b-track { height: 6px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
-    .b-fill { height: 100%; background: var(--teal-600); border-radius: 999px; }
+    .b-track { height: 7px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
+    .b-fill { height: 100%; background: var(--teal-600); border-radius: 999px; transition: width 0.3s ease; }
 
     .rule-item {
       padding: 13px 16px;
@@ -461,6 +558,20 @@
     .rule-item:first-child { border-top: none; }
     .rule-t { font-size: 14.5px; font-weight: 700; color: var(--slate-900); margin-bottom: 3px; }
     .rule-d { font-size: 13.5px; color: var(--slate-600); line-height: 1.55; }
+
+    .chk-progress-stage {
+      position: relative;
+      padding-top: 28px;
+      margin-top: 4px;
+    }
+    .chk-runner {
+      position: absolute;
+      top: 0;
+      left: 0%;
+      transform: translateX(-50%);
+      transition: left 0.4s cubic-bezier(0.34, 1.45, 0.64, 1);
+      pointer-events: none;
+    }
 
     .chk-item {
       display: flex;
@@ -543,7 +654,7 @@
       left: 50%;
       bottom: calc(74px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%) translateY(12px);
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       color: #fff;
       font-size: 13px;
       font-weight: 500;
@@ -554,7 +665,7 @@
       transition: all 0.2s ease;
       z-index: 100;
       white-space: nowrap;
-      max-width: 90vw;
+      max-width: 92vw;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -574,18 +685,47 @@
 <body>
   <div class="app-shell">
     <header class="app-header">
-      <div>
-        <div class="hdr-title">成都元旦 3 日 · 汉中 3 人行</div>
-        <div class="hdr-sub">2027.01.01–01.03 · 宜必思太古里春熙路店</div>
+      <div class="hdr-left">
+        <button class="mascot-btn" id="panda-mascot" title="点我获取成都暖心小贴士" aria-label="小熊猫彩蛋">
+          <svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="8" cy="9" r="4.2" fill="#1E293B"/>
+            <circle cx="24" cy="9" r="4.2" fill="#1E293B"/>
+            <circle cx="16" cy="16.5" r="10.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>
+            <ellipse cx="11.8" cy="15.5" rx="2.7" ry="3.2" transform="rotate(-14 11.8 15.5)" fill="#1E293B"/>
+            <ellipse cx="20.2" cy="15.5" rx="2.7" ry="3.2" transform="rotate(14 20.2 15.5)" fill="#1E293B"/>
+            <circle cx="12.2" cy="14.8" r="0.9" fill="#FFFFFF"/>
+            <circle cx="19.8" cy="14.8" r="0.9" fill="#FFFFFF"/>
+            <circle cx="9.2" cy="19.2" r="1.8" fill="#FDA4AF" opacity="0.8"/>
+            <circle cx="22.8" cy="19.2" r="1.8" fill="#FDA4AF" opacity="0.8"/>
+            <ellipse cx="16" cy="18.2" rx="1.6" ry="1.1" fill="#1E293B"/>
+            <path d="M14.2 20.2 Q16 21.8 17.8 20.2" fill="none" stroke="#1E293B" stroke-width="1.3" stroke-linecap="round"/>
+            <rect x="9" y="24.5" width="14" height="3.8" rx="1.9" fill="#E11D48"/>
+            <rect x="19" y="26.5" width="3.2" height="4.2" rx="1.2" fill="#E11D48"/>
+          </svg>
+        </button>
+        <div style="min-width:0;">
+          <div class="hdr-title">成都元旦 3 日 · 汉中 3 人行</div>
+          <div class="hdr-sub">2027.01.01–01.03 · 点左侧滚滚抽贴士</div>
+        </div>
       </div>
-      <button class="hdr-btn" id="btn-share-wechat">复制发微信群</button>
+      <button class="hdr-btn" id="btn-share-wechat">发微信群</button>
     </header>
 
     <section class="view active" id="view-plan">
       <div class="hotel-strip">
-        <div>
-          <div class="hotel-title">已订：宜必思·太古里春熙路（三人间）</div>
-          <div class="hotel-addr">锦江区暑袜北三街 20 号 · 配免费停车/充电桩</div>
+        <div class="hotel-left">
+          <div class="hotel-ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 10.5L12 4l9 6.5" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5.5 9.5V20h13V9.5" fill="#F0FDFA" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round"/>
+              <rect x="9.5" y="13.5" width="5" height="6.5" rx="1" fill="#0F766E"/>
+              <circle cx="12" cy="9.5" r="1.2" fill="#E11D48"/>
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <div class="hotel-title">已订：宜必思·太古里春熙路（三人间）</div>
+            <div class="hotel-addr">暑袜北三街 20 号 · 免费停车/充电桩</div>
+          </div>
         </div>
         <button class="btn-mini primary" data-copy="成都市锦江区暑袜北三街20号 宜必思成都太古里春熙路酒店">复制地址</button>
       </div>
@@ -610,11 +750,15 @@
 
     <section class="view" id="view-map">
       <div class="seg-grid" id="map-toggle">
-        <button class="seg-btn active" data-map="core">宜必思步行圈（1:1大图）</button>
-        <button class="seg-btn" data-map="city">全城格局（含汉中方向）</button>
+        <button class="seg-btn active" data-map="core">宜必思步行圈（小人漫游）</button>
+        <button class="seg-btn" data-map="city">全城格局（汉中入城）</button>
       </div>
 
       <div class="card">
+        <div class="map-hint-bar">
+          <span>点任意编号圆点，小红围巾小人就会蹦过去带你踩点</span>
+          <span style="font-weight:700;">北 ↑</span>
+        </div>
         <svg id="map-svg" class="map-svg" viewBox="0 0 360 320" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="map-legend-row">
           <span><i class="leg-dot" style="background:#1E293B;"></i>宜必思(起点)</span>
@@ -626,7 +770,7 @@
       </div>
 
       <div class="sec-kicker">
-        <span>点击下方点位切换高亮与导航</span>
+        <span>点击下方列表，召唤小人去下一站</span>
         <span id="map-count-hint">共 8 个点位</span>
       </div>
       <div class="card">
@@ -692,11 +836,30 @@
 
     <section class="view" id="view-check">
       <div class="card card-pad">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
           <strong style="font-size:15px;">3人行前准备进度</strong>
           <span style="font-size:13px;font-weight:700;color:var(--teal-700);" id="chk-count">0 / 8</span>
         </div>
-        <div class="b-track"><div class="b-fill" id="chk-bar" style="width:0%;"></div></div>
+        <div class="chk-progress-stage">
+          <div class="chk-runner" id="chk-runner">
+            <svg width="26" height="26" viewBox="0 0 32 32" class="walker-bob" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="9" cy="8" r="3.6" fill="#1E293B"/>
+              <circle cx="23" cy="8" r="3.6" fill="#1E293B"/>
+              <circle cx="16" cy="14" r="8.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+              <circle cx="13" cy="13.5" r="2" fill="#1E293B"/>
+              <circle cx="19" cy="13.5" r="2" fill="#1E293B"/>
+              <circle cx="13.3" cy="13" r="0.6" fill="#fff"/>
+              <circle cx="18.7" cy="13" r="0.6" fill="#fff"/>
+              <circle cx="10.8" cy="16.5" r="1.4" fill="#FDA4AF"/>
+              <circle cx="21.2" cy="16.5" r="1.4" fill="#FDA4AF"/>
+              <ellipse cx="16" cy="15.8" rx="1.3" ry="0.9" fill="#1E293B"/>
+              <rect x="10.5" y="21.5" width="11" height="7" rx="3.5" fill="#0F766E"/>
+              <rect x="10" y="20.5" width="12" height="2.8" rx="1.4" fill="#E11D48"/>
+            </svg>
+          </div>
+          <div class="b-track"><div class="b-fill" id="chk-bar" style="width:0%;"></div></div>
+        </div>
+        <div id="chk-msg" style="font-size:12px;color:var(--slate-500);margin-top:8px;">每勾选一项，小滚滚就往成都迈进一步~</div>
       </div>
 
       <div class="card" id="chk-list"></div>
@@ -739,8 +902,25 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
     }
+
+    const MASCOT_TIPS = [
+      "滚滚提醒：1月2日熊猫基地上午票今天就能抢啦！",
+      "蛋烘糕秘籍：奶油肉松 + 麻辣牛肉趁热吃最绝~",
+      "兔头情报：乔一乔怪味+麻辣双拼配酒超巴适！",
+      "微醺守则：太古里喝完散步12分钟就能回宜必思~",
+      "自驾贴士：G5 过秦巴山区趁白天开更安全哦！",
+      "科技馆闹钟：记得 12/30 17:00 准点抢 3 张免费票~"
+    ];
+    let mascotIdx = 0;
+    document.getElementById("panda-mascot").addEventListener("click", function () {
+      this.classList.remove("wiggle");
+      void this.offsetWidth;
+      this.classList.add("wiggle");
+      showToast(MASCOT_TIPS[mascotIdx % MASCOT_TIPS.length]);
+      mascotIdx++;
+    });
 
     function copyText(text, label) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -765,6 +945,42 @@
     function amapUrl(keyword) {
       return "https://uri.amap.com/search?keyword=" + encodeURIComponent(keyword) + "&city=%E6%88%90%E9%83%BD";
     }
+
+    const DAY_ART = [
+      `<svg width="38" height="38" viewBox="0 0 40 40" class="float-slow" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" fill="#FFF1F2"/>
+        <path d="M15 11 Q16 8 15 6 M20 10 Q21 7 20 5 M25 11 Q26 8 25 6" stroke="#FB7185" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M9 17 h22 v5 a9 9 0 0 1 -9 9 h-4 a9 9 0 0 1 -9 -9 z" fill="#BE123C"/>
+        <rect x="7" y="15.5" width="26" height="3.2" rx="1.6" fill="#1E293B"/>
+        <circle cx="15" cy="23" r="1.4" fill="#FFF"/>
+        <circle cx="25" cy="23" r="1.4" fill="#FFF"/>
+        <path d="M18 25 Q20 27 22 25" stroke="#FFF" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+      </svg>`,
+      `<svg width="38" height="38" viewBox="0 0 40 40" class="float-slow" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" fill="#F0FDFA"/>
+        <circle cx="12" cy="13" r="4" fill="#1E293B"/>
+        <circle cx="28" cy="13" r="4" fill="#1E293B"/>
+        <circle cx="20" cy="21" r="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+        <ellipse cx="16" cy="20" rx="2.4" ry="3" transform="rotate(-12 16 20)" fill="#1E293B"/>
+        <ellipse cx="24" cy="20" rx="2.4" ry="3" transform="rotate(12 24 20)" fill="#1E293B"/>
+        <circle cx="16.4" cy="19.3" r="0.8" fill="#FFF"/>
+        <circle cx="23.6" cy="19.3" r="0.8" fill="#FFF"/>
+        <circle cx="13.2" cy="23.4" r="1.6" fill="#FDA4AF"/>
+        <circle cx="26.8" cy="23.4" r="1.6" fill="#FDA4AF"/>
+        <ellipse cx="20" cy="22.5" rx="1.5" ry="1" fill="#1E293B"/>
+        <path d="M27 29 Q32 25 34 20" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <ellipse cx="32" cy="22" rx="3" ry="1.4" transform="rotate(-35 32 22)" fill="#10B981"/>
+      </svg>`,
+      `<svg width="38" height="38" viewBox="0 0 40 40" class="float-slow" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" fill="#FFFBEB"/>
+        <path d="M16 12 Q17 9 16 7 M22 12 Q23 9 22 7" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M10 17 h17 v6 a7 7 0 0 1 -7 7 h-3 a7 7 0 0 1 -7 -7 z" fill="#0F766E"/>
+        <path d="M27 19 h2.5 a3 3 0 0 1 0 6 H27" stroke="#0F766E" stroke-width="2" fill="none"/>
+        <circle cx="15.5" cy="22.5" r="1.2" fill="#FFF"/>
+        <circle cx="21.5" cy="22.5" r="1.2" fill="#FFF"/>
+        <path d="M17.2 24.5 Q18.5 26 19.8 24.5" stroke="#FFF" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      </svg>`
+    ];
 
     const PANDA_MODES = {
       west: {
@@ -997,94 +1213,114 @@
     };
 
     const MAPS = {
-      core: [
-        {
-          id: "m1", num: "1", color: "#1E293B", x: 72, y: 46, lx: 92, ly: 46, an: "start",
-          label: "宜必思(起点)", title: "宜必思·太古里春熙路店（已订）", sub: "暑袜北三街20号 · 免费停车",
-          desc: "3人间大本营，自带停车场与充电桩。步行 6–15 分钟覆盖高记蛋烘糕、马旺子、太古里与镗钯街酒吧，打车 5 分钟直达四川科技馆。",
-          copy: "成都市锦江区暑袜北三街20号 宜必思成都太古里春熙路酒店", nav: "宜必思酒店成都太古里春熙路店"
-        },
-        {
-          id: "m2", num: "2", color: "#BE123C", x: 212, y: 46, lx: 232, ly: 46, an: "start",
-          label: "高记蛋烘糕", title: "高记兴隆蛋烘糕", sub: "距酒店步行 6–8 分",
-          desc: "红星路一段老牌传奇蛋烘糕，蛋皮奶香焦脆。经典口味：青椒火腿、肉松沙拉、土豆丝、白糖肉松（¥5–8/个）。",
-          copy: "高记兴隆蛋烘糕 成都红星路一段", nav: "高记兴隆蛋烘糕"
-        },
-        {
-          id: "m3", num: "3", color: "#BE123C", x: 72, y: 134, lx: 92, ly: 134, an: "start",
-          label: "五里关/蜀九香", title: "五里关 / 蜀九香老火锅", sub: "距酒店步行 8–10 分",
-          desc: "人均 ¥120–150 醇厚牛油老火锅，3人首晚接风点满毛肚、排骨、耙鸡脚、冰沙汤圆，记得提前手机取号。",
-          copy: "五里关火锅 成都", nav: "五里关火锅"
-        },
-        {
-          id: "m4", num: "4", color: "#BE123C", x: 286, y: 114, lx: 286, ly: 144, an: "middle",
-          label: "马旺子", title: "马旺子·川小馆（太古里）", sub: "距酒店步行 12 分 · ¥130/人",
-          desc: "东糠市街百年川菜老字号、米其林必比登推荐。必点毛血旺、甜烧白、宫保虾球、手工糍粑，11:15 提前线上取号。",
-          copy: "马旺子川小馆 东糠市街1号", nav: "马旺子川小馆"
-        },
-        {
-          id: "m5", num: "5", color: "#B45309", x: 216, y: 188, lx: 216, ly: 218, an: "middle",
-          label: "Ralph's Bar", title: "Ralph's Bar（太古里）", sub: "步行 12 分 · 亚洲50佳 #28",
-          desc: "成都首家跻身亚洲50最佳酒吧的标杆名店！美式复古橡木与太古里绝佳露台，主打美国威士忌与经典调酒，元旦必提前订位。",
-          copy: "成都太古里 Ralph's Bar", nav: "成都太古里"
-        },
-        {
-          id: "m6", num: "6", color: "#B45309", x: 72, y: 242, lx: 72, ly: 272, an: "middle",
-          label: "Wizar", title: "Wizar Lounge（威士忌吧）", sub: "步行 14 分 · 单麦宝库",
-          desc: "晶融汇/太古里商圈的成都资深威士忌常青树，藏酒极其丰富，环境安静，3个朋友聊天互尝不同产区单麦极舒服。",
-          copy: "Wizar Lounge 成都", nav: "Wizar酒吧"
-        },
-        {
-          id: "m7", num: "7", color: "#B45309", x: 196, y: 256, lx: 196, ly: 286, an: "middle",
-          label: "井酒吧", title: "井酒吧 Jing Bar（博舍）", sub: "步行 14 分 · 川味特调",
-          desc: "笔帖式街博舍酒店竹影四合院内，擅长将花椒与川茶融入高雅鸡尾酒，氛围极佳。",
-          copy: "成都市锦江区笔帖式街81号 博舍井酒吧", nav: "成都博舍酒店"
-        },
-        {
-          id: "m8", num: "8", color: "#B45309", x: 304, y: 242, lx: 304, ly: 272, an: "middle",
-          label: "Bar Pi", title: "Bar Pi（镗钯街）", sub: "太古里步行 10 分 · 清吧",
-          desc: "60年代美式复古办公室主题 Speakeasy 隐秘入口酒吧，调酒扎实克制，非常适合夜间第二场安静续摊。",
-          copy: "Bar Pi 成都镗钯街", nav: "Bar Pi 成都"
-        }
-      ],
-      city: [
-        {
-          id: "z1", num: "1", color: "#0F766E", x: 278, y: 54, lx: 258, ly: 54, an: "end",
-          label: "大熊猫基地", title: "成都大熊猫繁育研究基地", sub: "酒店打车 25–30 分",
-          desc: "宜必思在总府路北侧，早起打车北上很顺路！偏休闲强烈推荐「西门入园 + ¥30观光车」，1/2 上午票今天就能抢（¥55）。",
-          copy: "成都大熊猫繁育研究基地西门", nav: "成都大熊猫繁育研究基地西门"
-        },
-        {
-          id: "z2", num: "2", color: "#0F766E", x: 78, y: 124, lx: 78, ly: 94, an: "middle",
-          label: "四川科技馆", title: "四川科技馆（天府广场）", sub: "酒店打车 5 分 / 步 15 分",
-          desc: "直线仅 1.2km！1F 歼-7真机&都江堰模型、2F 机器人、3F 地震小屋。免费但须提前 3 天 17:00 抢 3 张实名票。",
-          copy: "成都市青羊区人民中路一段16号 四川科技馆", nav: "四川科技馆"
-        },
-        {
-          id: "z3", num: "3", color: "#1E293B", x: 194, y: 154, lx: 194, ly: 186, an: "middle",
-          label: "宜必思(起点)", title: "宜必思·太古里春熙路店", sub: "暑袜北三街20号",
-          desc: "全程大本营：停车不动，北去熊猫顺路、西去科技馆 5 分钟、东逛太古里酒吧全靠走。",
-          copy: "成都市锦江区暑袜北三街20号 宜必思成都太古里春熙路酒店", nav: "宜必思酒店成都太古里春熙路店"
-        },
-        {
-          id: "z4", num: "4", color: "#B45309", x: 308, y: 146, lx: 308, ly: 176, an: "middle",
-          label: "望平街", title: "望平街 · 锦江滨河带", sub: "酒店打车 8 分",
-          desc: "沿河文艺咖啡馆与早午餐聚集地，正对 339 电视塔，适合 Day 3 上午悠闲收尾。",
-          copy: "成都望平街", nav: "成都望平街"
-        },
-        {
-          id: "z5", num: "5", color: "#BE123C", x: 62, y: 224, lx: 82, ly: 224, an: "start",
-          label: "奎星楼·贺记", title: "奎星楼美食街 & 贺记蛋烘糕", sub: "科技馆打车 8 分",
-          desc: "文庙西街「贺记蛋烘糕总店」+ 奎星楼「饕林餐厅」「五里关火锅」，百元吃透成都味道。",
-          copy: "贺记蛋烘糕 文庙西街", nav: "贺记蛋烘糕"
-        },
-        {
-          id: "z6", num: "6", color: "#BE123C", x: 74, y: 286, lx: 94, ly: 286, an: "start",
-          label: "乔一乔(双流/闪送)", title: "乔一乔怪味餐厅（兔头/鸭唇）", sub: "3号线东升站 / 同城闪送",
-          desc: "双流金河路艺术公园总店。方案 A 直接同城闪送到宜必思配酒吃；方案 B 坐 3 号线东升站直达吃现炒干锅与兔头。",
-          copy: "成都市双流区金河路艺术公园D座76号 乔一乔怪味餐厅", nav: "乔一乔怪味餐厅东升店"
-        }
-      ]
+      core: {
+        origin: { x: 72, y: 46 },
+        nodes: [
+          {
+            id: "m1", num: "1", color: "#1E293B", x: 72, y: 46, lx: 92, ly: 46, an: "start",
+            wx: 42, wy: 50, say: "咱们的家~",
+            label: "宜必思(起点)", title: "宜必思·太古里春熙路店（已订）", sub: "暑袜北三街20号 · 免费停车",
+            desc: "3人间大本营，自带停车场与充电桩。步行 6–15 分钟覆盖高记蛋烘糕、马旺子、太古里与镗钯街酒吧，打车 5 分钟直达四川科技馆。",
+            copy: "成都市锦江区暑袜北三街20号 宜必思成都太古里春熙路酒店", nav: "宜必思酒店成都太古里春熙路店"
+          },
+          {
+            id: "m2", num: "2", color: "#BE123C", x: 212, y: 46, lx: 232, ly: 46, an: "start",
+            wx: 184, wy: 50, say: "趁热吃!",
+            label: "高记蛋烘糕", title: "高记兴隆蛋烘糕", sub: "距酒店步行 6–8 分",
+            desc: "红星路一段老牌传奇蛋烘糕，蛋皮奶香焦脆。经典口味：青椒火腿、肉松沙拉、土豆丝、白糖肉松（¥5–8/个）。",
+            copy: "高记兴隆蛋烘糕 成都红星路一段", nav: "高记兴隆蛋烘糕"
+          },
+          {
+            id: "m3", num: "3", color: "#BE123C", x: 72, y: 134, lx: 92, ly: 134, an: "start",
+            wx: 42, wy: 138, say: "涮毛肚!",
+            label: "五里关/蜀九香", title: "五里关 / 蜀九香老火锅", sub: "距酒店步行 8–10 分",
+            desc: "人均 ¥120–150 醇厚牛油老火锅，3人首晚接风点满毛肚、排骨、耙鸡脚、冰沙汤圆，记得提前手机取号。",
+            copy: "五里关火锅 成都", nav: "五里关火锅"
+          },
+          {
+            id: "m4", num: "4", color: "#BE123C", x: 286, y: 114, lx: 286, ly: 144, an: "middle",
+            wx: 254, wy: 116, say: "冲毛血旺",
+            label: "马旺子", title: "马旺子·川小馆（太古里）", sub: "距酒店步行 12 分 · ¥130/人",
+            desc: "东糠市街百年川菜老字号、米其林必比登推荐。必点毛血旺、甜烧白、宫保虾球、手工糍粑，11:15 提前线上取号。",
+            copy: "马旺子川小馆 东糠市街1号", nav: "马旺子川小馆"
+          },
+          {
+            id: "m5", num: "5", color: "#B45309", x: 216, y: 188, lx: 216, ly: 218, an: "middle",
+            wx: 184, wy: 190, say: "微醺开喝",
+            label: "Ralph's Bar", title: "Ralph's Bar（太古里）", sub: "步行 12 分 · 亚洲50佳 #28",
+            desc: "成都首家跻身亚洲50最佳酒吧的标杆名店！美式复古橡木与太古里绝佳露台，主打美国威士忌与经典调酒，元旦必提前订位。",
+            copy: "成都太古里 Ralph's Bar", nav: "成都太古里"
+          },
+          {
+            id: "m6", num: "6", color: "#B45309", x: 72, y: 242, lx: 72, ly: 272, an: "middle",
+            wx: 42, wy: 244, say: "慢品单麦",
+            label: "Wizar", title: "Wizar Lounge（威士忌吧）", sub: "步行 14 分 · 单麦宝库",
+            desc: "晶融汇/太古里商圈的成都资深威士忌常青树，藏酒极其丰富，环境安静，3个朋友聊天互尝不同产区单麦极舒服。",
+            copy: "Wizar Lounge 成都", nav: "Wizar酒吧"
+          },
+          {
+            id: "m7", num: "7", color: "#B45309", x: 196, y: 256, lx: 196, ly: 286, an: "middle",
+            wx: 164, wy: 258, say: "竹影干杯",
+            label: "井酒吧", title: "井酒吧 Jing Bar（博舍）", sub: "步行 14 分 · 川味特调",
+            desc: "笔帖式街博舍酒店竹影四合院内，擅长将花椒与川茶融入高雅鸡尾酒，氛围极佳。",
+            copy: "成都市锦江区笔帖式街81号 博舍井酒吧", nav: "成都博舍酒店"
+          },
+          {
+            id: "m8", num: "8", color: "#B45309", x: 304, y: 242, lx: 304, ly: 272, an: "middle",
+            wx: 272, wy: 244, say: "找暗门去",
+            label: "Bar Pi", title: "Bar Pi（镗钯街）", sub: "太古里步行 10 分 · 清吧",
+            desc: "60年代美式复古办公室主题 Speakeasy 隐秘入口酒吧，调酒扎实克制，非常适合夜间第二场安静续摊。",
+            copy: "Bar Pi 成都镗钯街", nav: "Bar Pi 成都"
+          }
+        ]
+      },
+      city: {
+        origin: { x: 194, y: 154 },
+        nodes: [
+          {
+            id: "z1", num: "1", color: "#0F766E", x: 278, y: 54, lx: 258, ly: 54, an: "end",
+            wx: 312, wy: 58, say: "看滚滚!",
+            label: "大熊猫基地", title: "成都大熊猫繁育研究基地", sub: "酒店打车 25–30 分",
+            desc: "宜必思在总府路北侧，早起打车北上很顺路！偏休闲强烈推荐「西门入园 + ¥30观光车」，1/2 上午票今天就能抢（¥55）。",
+            copy: "成都大熊猫繁育研究基地西门", nav: "成都大熊猫繁育研究基地西门"
+          },
+          {
+            id: "z2", num: "2", color: "#0F766E", x: 78, y: 124, lx: 78, ly: 94, an: "middle",
+            wx: 46, wy: 128, say: "去科技馆",
+            label: "四川科技馆", title: "四川科技馆（天府广场）", sub: "酒店打车 5 分 / 步 15 分",
+            desc: "直线仅 1.2km！1F 歼-7真机&都江堰模型、2F 机器人、3F 地震小屋。免费但须提前 3 天 17:00 抢 3 张实名票。",
+            copy: "成都市青羊区人民中路一段16号 四川科技馆", nav: "四川科技馆"
+          },
+          {
+            id: "z3", num: "3", color: "#1E293B", x: 194, y: 154, lx: 194, ly: 186, an: "middle",
+            wx: 162, wy: 156, say: "出发啦!",
+            label: "宜必思(起点)", title: "宜必思·太古里春熙路店", sub: "暑袜北三街20号",
+            desc: "全程大本营：停车不动，北去熊猫顺路、西去科技馆 5 分钟、东逛太古里酒吧全靠走。",
+            copy: "成都市锦江区暑袜北三街20号 宜必思成都太古里春熙路酒店", nav: "宜必思酒店成都太古里春熙路店"
+          },
+          {
+            id: "z4", num: "4", color: "#B45309", x: 308, y: 146, lx: 308, ly: 176, an: "middle",
+            wx: 276, wy: 148, say: "吹江风~",
+            label: "望平街", title: "望平街 · 锦江滨河带", sub: "酒店打车 8 分",
+            desc: "沿河文艺咖啡馆与早午餐聚集地，正对 339 电视塔，适合 Day 3 上午悠闲收尾。",
+            copy: "成都望平街", nav: "成都望平街"
+          },
+          {
+            id: "z5", num: "5", color: "#BE123C", x: 62, y: 224, lx: 82, ly: 224, an: "start",
+            wx: 32, wy: 226, say: "甜咸双拼",
+            label: "奎星楼·贺记", title: "奎星楼美食街 & 贺记蛋烘糕", sub: "科技馆打车 8 分",
+            desc: "文庙西街「贺记蛋烘糕总店」+ 奎星楼「饕林餐厅」「五里关火锅」，百元吃透成都味道。",
+            copy: "贺记蛋烘糕 文庙西街", nav: "贺记蛋烘糕"
+          },
+          {
+            id: "z6", num: "6", color: "#BE123C", x: 74, y: 286, lx: 94, ly: 286, an: "start",
+            wx: 42, wy: 288, say: "啃兔头!",
+            label: "乔一乔(双流/闪送)", title: "乔一乔怪味餐厅（兔头/鸭唇）", sub: "3号线东升站 / 同城闪送",
+            desc: "双流金河路艺术公园总店。方案 A 直接同城闪送到宜必思配酒吃；方案 B 坐 3 号线东升站直达吃现炒干锅与兔头。",
+            copy: "成都市双流区金河路艺术公园D座76号 乔一乔怪味餐厅", nav: "乔一乔怪味餐厅东升店"
+          }
+        ]
+      }
     };
 
     const FOODS = [
@@ -1206,6 +1442,7 @@
     let pandaMode = "west";
     let mapKey = "core";
     let selectedMapId = "m1";
+    let builtMapKey = null;
     let eatMode = "food";
     let foodCat = "all";
     let barTier = "mid";
@@ -1236,6 +1473,7 @@
               <div class="day-banner-title">${d.title}</div>
               <div class="day-banner-sub">${d.sub}</div>
             </div>
+            ${DAY_ART[dayIdx]}
           </div>
           ${d.stops.map(s => {
             let desc = s.desc || "";
@@ -1302,10 +1540,32 @@
       return Math.ceil(w + 14);
     }
 
-    function renderMap() {
-      const nodes = MAPS[mapKey];
-      if (!nodes.some(n => n.id === selectedMapId)) selectedMapId = nodes[0].id;
+    const WALKER_SVG = `
+      <g class="walker-bob">
+        <g transform="translate(0, -24)">
+          <rect id="walker-bubble-bg" x="-26" y="-11" width="52" height="17" rx="8.5" fill="#0F172A"/>
+          <path d="M-3 6 L0 10 L3 6 Z" fill="#0F172A"/>
+          <text id="walker-bubble-txt" x="0" y="0.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FFFFFF">出发啦!</text>
+        </g>
+        <ellipse cx="0" cy="14.5" rx="8.5" ry="2.6" fill="#0F172A" opacity="0.14"/>
+        <rect x="-10" y="-1" width="5" height="9" rx="2.2" fill="#F59E0B" stroke="#1E293B" stroke-width="1"/>
+        <path d="M-6 0 C-6 -2 6 -2 6 0 L7.5 10.5 C7.5 12 5 12.5 0 12.5 C-5 12.5 -7.5 12 -7.5 10.5 Z" fill="#0F766E" stroke="#1E293B" stroke-width="1.2"/>
+        <rect x="-6.8" y="-2.2" width="13.6" height="3.6" rx="1.8" fill="#E11D48"/>
+        <rect x="2.2" y="0.5" width="3" height="5" rx="1.2" fill="#E11D48"/>
+        <circle cx="0" cy="-7.5" r="7.2" fill="#FFF7ED" stroke="#1E293B" stroke-width="1.3"/>
+        <path d="M-7.2 -8.5 C-7.2 -15 7.2 -15 7.2 -8.5 Z" fill="#0D9488" stroke="#1E293B" stroke-width="1.2"/>
+        <circle cx="0" cy="-15.2" r="2.2" fill="#F8FAFC" stroke="#1E293B" stroke-width="1"/>
+        <circle cx="-2.4" cy="-6.8" r="1.1" fill="#1E293B"/>
+        <circle cx="2.4" cy="-6.8" r="1.1" fill="#1E293B"/>
+        <circle cx="-4.3" cy="-5.2" r="1.3" fill="#FDA4AF"/>
+        <circle cx="4.3" cy="-5.2" r="1.3" fill="#FDA4AF"/>
+        <path d="M-1.4 -4.4 Q0 -3.2 1.4 -4.4" fill="none" stroke="#1E293B" stroke-width="1.1" stroke-linecap="round"/>
+      </g>
+    `;
 
+    function buildMapCanvas() {
+      const cfg = MAPS[mapKey];
+      const nodes = cfg.nodes;
       let bg = "";
       if (mapKey === "core") {
         bg = `
@@ -1321,23 +1581,42 @@
           <text x="296" y="13" text-anchor="middle" font-size="9.5" fill="#94A3B8">镗钯街</text>
           <path d="M 14 306 Q 180 298 346 308" fill="none" stroke="#DBEAFE" stroke-width="11" stroke-linecap="round"/>
           <text x="180" y="310" text-anchor="middle" font-size="9.5" fill="#64748B">锦江 · 府南河</text>
-          <circle cx="72" cy="46" r="24" fill="#0F766E" fill-opacity="0.09" stroke="#0F766E" stroke-opacity="0.35" stroke-dasharray="3 3"/>
+          <circle cx="72" cy="46" r="24" fill="#0F766E" fill-opacity="0.08" stroke="#0F766E" stroke-opacity="0.32" stroke-dasharray="3 3"/>
         `;
       } else {
         bg = `
-          <rect x="212" y="10" width="136" height="20" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
-          <text x="280" y="23.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">↗ G5 汉中方向 460km</text>
+          <g transform="translate(206, 10)">
+            <rect x="0" y="0" width="142" height="20" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+            <text x="78" y="13.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">G5 汉中方向 460km</text>
+            <g transform="translate(10, 4)">
+              <rect x="1" y="5" width="13" height="5.5" rx="2" fill="#0F766E"/>
+              <path d="M3.5 5 L5 2 L10.5 2 L12 5 Z" fill="#0D9488"/>
+              <circle cx="4" cy="11" r="1.6" fill="#1E293B"/>
+              <circle cx="11" cy="11" r="1.6" fill="#1E293B"/>
+            </g>
+          </g>
           <ellipse cx="186" cy="166" rx="146" ry="116" fill="none" stroke="#E2E8F0" stroke-dasharray="4 4"/>
           <path d="M 20 72 C 110 92, 210 120, 278 148 C 308 164, 314 230, 344 294" fill="none" stroke="#DBEAFE" stroke-width="10" stroke-linecap="round"/>
-          <path d="M 206 138 Q 240 94 270 62" fill="none" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="4 4"/>
-          <line x1="178" y1="150" x2="94" y2="128" stroke="#64748B" stroke-width="1.4" stroke-dasharray="3 3"/>
-          <line x1="210" y1="152" x2="292" y2="147" stroke="#64748B" stroke-width="1.4" stroke-dasharray="3 3"/>
-          <path d="M 180 170 Q 146 244 88 282" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <path d="M 206 138 Q 240 94 270 62" fill="none" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"/>
+          <line x1="178" y1="150" x2="94" y2="128" stroke="#64748B" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.5"/>
+          <line x1="210" y1="152" x2="292" y2="147" stroke="#64748B" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.5"/>
+          <path d="M 180 170 Q 146 244 88 282" fill="none" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.5"/>
+          <g transform="translate(278, 86)" class="float-slow">
+            <circle cx="-5.5" cy="-5.5" r="2.6" fill="#1E293B"/>
+            <circle cx="5.5" cy="-5.5" r="2.6" fill="#1E293B"/>
+            <circle cx="0" cy="0" r="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+            <circle cx="-2.4" cy="-0.5" r="1.6" fill="#1E293B"/>
+            <circle cx="2.4" cy="-0.5" r="1.6" fill="#1E293B"/>
+            <circle cx="-2.1" cy="-1" r="0.5" fill="#FFF"/>
+            <circle cx="2.1" cy="-1" r="0.5" fill="#FFF"/>
+            <circle cx="-4.2" cy="1.8" r="1.1" fill="#FDA4AF"/>
+            <circle cx="4.2" cy="1.8" r="1.1" fill="#FDA4AF"/>
+            <ellipse cx="0" cy="1.2" rx="1.1" ry="0.7" fill="#1E293B"/>
+          </g>
         `;
       }
 
       const pins = nodes.map(n => {
-        const isSel = n.id === selectedMapId;
         const w = Math.max(46, visualW(n.label));
         let rx = n.lx - w / 2;
         if (n.an === "start") rx = n.lx;
@@ -1346,26 +1625,69 @@
         const tx = rx + w / 2;
         return `
           <g class="svg-node" data-mid="${n.id}">
-            ${isSel ? `<circle cx="${n.x}" cy="${n.y}" r="20" fill="${n.color}" fill-opacity="0.2"/>` : ""}
+            <circle class="pin-halo" cx="${n.x}" cy="${n.y}" r="20" fill="${n.color}" fill-opacity="0"/>
             <circle cx="${n.x}" cy="${n.y}" r="13" fill="${n.color}" stroke="#FFFFFF" stroke-width="2.2"/>
             <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">${n.num}</text>
-            <rect x="${rx}" y="${ry}" width="${w}" height="22" rx="6" fill="${isSel ? '#0F172A' : '#FFFFFF'}" stroke="${isSel ? '#0F172A' : '#CBD5E1'}"/>
-            <text x="${tx}" y="${n.ly + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="${isSel ? '#FFFFFF' : '#0F172A'}">${n.label}</text>
+            <rect class="pin-rect" x="${rx}" y="${ry}" width="${w}" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+            <text class="pin-txt" x="${tx}" y="${n.ly + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">${n.label}</text>
           </g>
         `;
       }).join("");
 
       const svg = document.getElementById("map-svg");
-      svg.innerHTML = bg + pins;
+      svg.innerHTML = `
+        ${bg}
+        <path id="active-trail" d="" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-dasharray="4 4" class="trail-anim" opacity="0.85"/>
+        ${pins}
+        <g id="map-walker" style="transform: translate(${nodes[0].wx}px, ${nodes[0].wy}px);">${WALKER_SVG}</g>
+      `;
+
       svg.querySelectorAll(".svg-node").forEach(el => {
-        el.addEventListener("click", () => { selectedMapId = el.dataset.mid; renderMap(); });
+        el.addEventListener("click", () => {
+          selectedMapId = el.dataset.mid;
+          updateMapSelection();
+        });
+      });
+      builtMapKey = mapKey;
+    }
+
+    function updateMapSelection() {
+      const cfg = MAPS[mapKey];
+      const nodes = cfg.nodes;
+      if (!nodes.some(n => n.id === selectedMapId)) selectedMapId = nodes[0].id;
+      const sel = nodes.find(n => n.id === selectedMapId) || nodes[0];
+
+      const svg = document.getElementById("map-svg");
+      svg.querySelectorAll(".svg-node").forEach(el => {
+        const isSel = el.dataset.mid === sel.id;
+        el.querySelector(".pin-halo").setAttribute("fill-opacity", isSel ? "0.22" : "0");
+        el.querySelector(".pin-rect").setAttribute("fill", isSel ? "#0F172A" : "#FFFFFF");
+        el.querySelector(".pin-rect").setAttribute("stroke", isSel ? "#0F172A" : "#CBD5E1");
+        el.querySelector(".pin-txt").setAttribute("fill", isSel ? "#FFFFFF" : "#0F172A");
       });
 
-      const sel = nodes.find(n => n.id === selectedMapId) || nodes[0];
+      const trail = document.getElementById("active-trail");
+      if (sel.x === cfg.origin.x && sel.y === cfg.origin.y) {
+        trail.setAttribute("d", "");
+      } else {
+        const mx = (cfg.origin.x + sel.x) / 2;
+        const my = (cfg.origin.y + sel.y) / 2 - 14;
+        trail.setAttribute("d", `M ${cfg.origin.x} ${cfg.origin.y} Q ${mx} ${my} ${sel.x} ${sel.y}`);
+      }
+
+      const walker = document.getElementById("map-walker");
+      walker.style.transform = `translate(${sel.wx}px, ${sel.wy}px)`;
+      const bTxt = document.getElementById("walker-bubble-txt");
+      const bBg = document.getElementById("walker-bubble-bg");
+      bTxt.textContent = sel.say;
+      const bw = Math.max(46, visualW(sel.say) - 2);
+      bBg.setAttribute("width", bw);
+      bBg.setAttribute("x", -bw / 2);
+
       const detail = document.getElementById("map-detail");
       detail.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <span style="font-size:12px;font-weight:700;color:var(--teal-700);">点位 0${sel.num}</span>
+          <span style="font-size:12px;font-weight:700;color:var(--teal-700);">点位 0${sel.num} · ${sel.say}</span>
           <span class="pill neutral">${sel.sub}</span>
         </div>
         <div style="font-size:16px;font-weight:700;color:var(--slate-900);margin-bottom:5px;">${sel.title}</div>
@@ -1380,7 +1702,7 @@
       document.getElementById("map-count-hint").textContent = `共 ${nodes.length} 个点位`;
       const list = document.getElementById("map-list");
       list.innerHTML = nodes.map(n => `
-        <li class="spot-row ${n.id === selectedMapId ? 'active' : ''}" data-lid="${n.id}">
+        <li class="spot-row ${n.id === sel.id ? 'active' : ''}" data-lid="${n.id}">
           <div class="spot-left">
             <span class="spot-num" style="background:${n.color};">${n.num}</span>
             <span class="spot-name">${n.title}</span>
@@ -1389,14 +1711,22 @@
         </li>
       `).join("");
       list.querySelectorAll(".spot-row").forEach(li => {
-        li.addEventListener("click", () => { selectedMapId = li.dataset.lid; renderMap(); });
+        li.addEventListener("click", () => {
+          selectedMapId = li.dataset.lid;
+          updateMapSelection();
+        });
       });
+    }
+
+    function renderMap() {
+      if (builtMapKey !== mapKey) buildMapCanvas();
+      updateMapSelection();
     }
 
     document.querySelectorAll("#map-toggle .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         mapKey = btn.dataset.map;
-        selectedMapId = MAPS[mapKey][0].id;
+        selectedMapId = MAPS[mapKey].nodes[0].id;
         document.querySelectorAll("#map-toggle .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
         renderMap();
       });
@@ -1440,9 +1770,18 @@
       } else {
         const pickedNames = BARS.filter(b => b.picked).map(b => b.name);
         sub.innerHTML = `
-          <div class="card card-pad" style="margin-bottom:12px;">
-            <div style="font-size:12px;color:var(--slate-500);margin-bottom:4px;">已选两晚微醺路线（点击下方卡片增减）</div>
-            <div style="font-size:14px;font-weight:700;color:var(--slate-900);">${pickedNames.length ? pickedNames.join(" → ") : "暂未选择"}</div>
+          <div class="card card-pad" style="margin-bottom:12px;display:flex;align-items:center;gap:12px;">
+            <svg width="34" height="34" viewBox="0 0 36 36" class="float-slow" style="flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="18" r="17" fill="#FFFBEB"/>
+              <path d="M10 11 h16 l-8 9 z" fill="#F59E0B" stroke="#1E293B" stroke-width="1.4" stroke-linejoin="round"/>
+              <line x1="18" y1="20" x2="18" y2="27" stroke="#1E293B" stroke-width="1.6"/>
+              <line x1="13" y1="27" x2="23" y2="27" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="22" cy="13" r="2.2" fill="#E11D48"/>
+            </svg>
+            <div style="min-width:0;">
+              <div style="font-size:12px;color:var(--slate-500);margin-bottom:2px;">已选两晚微醺路线（点击卡片增减）</div>
+              <div style="font-size:13.5px;font-weight:700;color:var(--slate-900);">${pickedNames.length ? pickedNames.join(" → ") : "暂未选择"}</div>
+            </div>
           </div>
         `;
         listEl.innerHTML = BARS.map(b => `
@@ -1543,8 +1882,15 @@
       }).join("");
 
       const cnt = checked.size;
+      const pct = Math.round((cnt / CHECKLIST.length) * 100);
       document.getElementById("chk-count").textContent = `${cnt} / ${CHECKLIST.length}`;
-      document.getElementById("chk-bar").style.width = Math.round((cnt / CHECKLIST.length) * 100) + "%";
+      document.getElementById("chk-bar").style.width = pct + "%";
+      const runnerPct = Math.min(95, Math.max(5, pct));
+      document.getElementById("chk-runner").style.left = runnerPct + "%";
+      document.getElementById("chk-msg").textContent =
+        cnt === CHECKLIST.length ? "全部准备就绪！小滚滚在成都等你们啦！" :
+        cnt > 0 ? `已完成 ${pct}%，小滚滚正朝成都加速前进~` :
+        "每勾选一项，小滚滚就往成都迈进一步~";
 
       el.querySelectorAll(".chk-item").forEach(row => {
         row.addEventListener("click", () => {
@@ -1558,20 +1904,21 @@
     }
 
     const WECHAT_TEXT = `【成都元旦3人自驾极简攻略｜1/1–1/3】
-🚗 汉中 ⇄ 成都（G5京昆约460km/6h，单程过路费¥215）
-🏨 已订：宜必思成都太古里春熙路店（三人间）
-📍 地址：锦江区暑袜北三街20号（配免费停车/充电桩）
+在线手机版：https://walkingdeadman.github.io/chengdutrip/
+汉中 ⇄ 成都（G5京昆约460km/6h，单程过路费¥215）
+已订：宜必思成都太古里春熙路店（三人间）
+地址：锦江区暑袜北三街20号（配免费停车/充电桩）
 
-⏰ 抢票提醒：
+抢票提醒：
 1. 熊猫基地1/2上午票【今天即可抢】（¥55，带身份证原件）
 2. 四川科技馆【12/30 17:00抢】1/2下午票（免费，带身份证原件）
 
-🗓 行程安排（方案A·Day3自然醒）：
+行程安排（方案A·Day3自然醒）：
 • Day1 (1/1)：12:00汉中出发 → 18:30抵宜必思停车不动 → 19:30五里关/蜀九香火锅 → 21:30太古里Ralph's Bar + 镗钯街Bar Pi
 • Day2 (1/2)：07:45打车去熊猫基地(西门+观光车) → 12:00马旺子川菜+红星路高记蛋烘糕 → 14:00四川科技馆(距酒店5分) → 16:45文庙西街贺记蛋烘糕 → 回房歇脚 → 18:30奎星楼饕林餐厅+闪送乔一乔兔头 → 21:00夜鹃+博舍井酒吧/Wizar（0点前停杯）
 • Day3 (1/3)：自然醒醒酒 → 10:30楼下华兴街吃面/望平街早茶 → 12:00取车白昼返汉中
 
-💰 不含已订房费，3人吃喝+酒+油费过路费预计 AA ¥1,300/人`;
+不含已订房费，3人吃喝+酒+油费过路费预计 AA ¥1,300/人`;
 
     function bindCopyButtons(scope) {
       scope.querySelectorAll("[data-copy]").forEach(btn => {
@@ -1580,8 +1927,8 @@
     }
 
     bindCopyButtons(document);
-    document.getElementById("btn-share-wechat").addEventListener("click", () => copyText(WECHAT_TEXT, "极简文字攻略已复制，快去粘贴发微信群！"));
-    document.getElementById("btn-share-wechat-2").addEventListener("click", () => copyText(WECHAT_TEXT, "极简文字攻略已复制，快去粘贴发微信群！"));
+    document.getElementById("btn-share-wechat").addEventListener("click", () => copyText(WECHAT_TEXT, "极简文字攻略（含网址）已复制！"));
+    document.getElementById("btn-share-wechat-2").addEventListener("click", () => copyText(WECHAT_TEXT, "极简文字攻略（含网址）已复制！"));
 
     renderPlan();
     renderMap();
