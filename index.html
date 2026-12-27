@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>成都元旦3日 · 手机随身攻略</title>
-  <link id="leaflet-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --slate-50: #F8FAFC;
@@ -416,7 +415,7 @@
     }
 
     /* ============================================================
-       REAL EMBEDDED LEAFLET MAP + CUTE SVG MAP
+       REAL EMBEDDED AMAP JS API 2.0 + CUTE SVG MAP
        ============================================================ */
     .lmap-wrap {
       position: relative;
@@ -429,13 +428,14 @@
       height: 100%;
       z-index: 1;
     }
-    .leaflet-tile-pane {
-      filter: saturate(0.84) contrast(1.02);
+    .amap-logo {
+      opacity: 0.72 !important;
+      transform: scale(0.82);
+      transform-origin: left bottom;
     }
-    .leaflet-control-attribution {
+    .amap-copyright {
       font-size: 9px !important;
-      background: rgba(255,255,255,0.75) !important;
-      padding: 1px 5px !important;
+      opacity: 0.72 !important;
     }
 
     .lmap-tools {
@@ -807,12 +807,39 @@
       background: var(--slate-50);
       border: 1px solid var(--slate-200);
       border-radius: var(--radius-md);
-      padding: 10px 8px;
+      padding: 10px 6px;
       text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
     }
+    .eta-box:active { transform: scale(0.97); }
     .eta-box.best {
       background: var(--teal-50);
       border-color: var(--teal-200);
+    }
+    .eta-box.selected-route {
+      background: var(--teal-50);
+      border-color: var(--teal-600);
+      box-shadow: 0 0 0 1.5px var(--teal-600);
+    }
+    .route-src-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .route-src-badge.live {
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-200);
+    }
+    .route-src-badge.est {
+      background: var(--slate-100);
+      color: var(--slate-600);
     }
     .eta-k { font-size: 11px; color: var(--slate-500); font-weight: 600; }
     .eta-v {
@@ -1127,14 +1154,14 @@
       <div id="plan-render"></div>
     </section>
 
-    <!-- TAB 2: 地图（真实可缩放交互地图 + 手绘小人简图双模式） -->
+    <!-- TAB 2: 地图（高德实景交互地图 + 手绘小人简图双模式） -->
     <section class="view" id="view-map">
       <div class="seg-grid" id="map-engine-toggle">
-        <button class="seg-btn active" data-engine="real">真实交互地图（可缩放）</button>
+        <button class="seg-btn active" data-engine="real">高德交互地图（实景路况）</button>
         <button class="seg-btn" data-engine="svg">手绘小人简图（离线）</button>
       </div>
 
-      <!-- REAL LEAFLET MAP PANEL -->
+      <!-- REAL AMAP JS API 2.0 PANEL -->
       <div id="map-real-panel">
         <div class="seg-grid cols-5" id="lmap-filter">
           <button class="seg-btn active" data-lf="all" style="font-size:11.5px;">全部</button>
@@ -1150,8 +1177,9 @@
             <div id="leaflet-map"></div>
             <div class="lmap-tools">
               <button class="lmap-fab" id="btn-lmap-locate">定位我</button>
+              <button class="lmap-fab" id="btn-lmap-traffic">实时路况</button>
               <button class="lmap-fab" id="btn-lmap-fit">全览</button>
-              <button class="lmap-fab" id="btn-lmap-tile">高德底图</button>
+              <button class="lmap-fab" id="btn-lmap-tile">清爽底图</button>
             </div>
           </div>
           <div class="map-legend-row">
@@ -1212,15 +1240,16 @@
       <div class="here-map-card" id="here-map-card">
         <div class="here-map-wrap">
           <div id="here-mini-map"></div>
-          <div class="here-map-pill" id="here-map-pill">实时联动小地图 · 加载中...</div>
+          <div class="here-map-pill" id="here-map-pill">高德联动小地图 · 加载中...</div>
           <div class="lmap-tools">
             <button class="lmap-fab" id="btn-hmap-me">看我</button>
-            <button class="lmap-fab" id="btn-hmap-fit">连线</button>
+            <button class="lmap-fab" id="btn-hmap-traffic">路况</button>
+            <button class="lmap-fab" id="btn-hmap-fit">路线</button>
             <button class="lmap-fab" id="btn-hmap-full">大图 ↗</button>
           </div>
         </div>
         <div class="here-map-bar">
-          <span id="here-map-legend">蓝点=我 · 虚线=前往下一站</span>
+          <span id="here-map-legend">高德真实路线 · 点下方卡片切换步/车/地铁</span>
           <span id="here-map-dist" style="font-weight:700;color:var(--teal-700);">--</span>
         </div>
       </div>
@@ -1378,7 +1407,12 @@
 
   <div class="toast" id="toast">已复制</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    window._AMapSecurityConfig = {
+      securityJsCode: "46f827240029da6afe87e53606f603bb"
+    };
+  </script>
+  <script src="https://webapi.amap.com/maps?v=2.0&key=a18af29ae8bd1d39e7e2171daf4943a5&plugin=AMap.Driving,AMap.Walking,AMap.Transfer,AMap.Geocoder,AMap.Geolocation"></script>
   <script>
     /* ============================================================
        TOAST, COPY, DEEP LINKS & CUTE MASCOT TIPS
@@ -2222,22 +2256,35 @@
     let dayIdx = 0;
     let pandaMode = "west";
 
-    // Map state
+    // Map state (AMap JS API 2.0)
     let mapEngine = "real"; // "real" | "svg"
     let lmapFilter = "all";
-    let lmapTileMode = "amap"; // "amap" (GCJ-02) | "carto" (WGS-84)
+    let amapStyleMode = "normal"; // "normal" | "whitesmoke"
     let selectedPoiId = "ibis";
-    let leafletMap = null;
-    let leafletTileLayer = null;
-    let leafletMarkers = {};
-    let leafletRouteLine = null;
-    let leafletFocusLine = null;
-    let leafletUserMarker = null;
+    let amapMain = null;
+    let amapMainTraffic = null;
+    let amapMainTrafficOn = false;
+    let amapMainOverlays = [];
+    let amapMainRouteOverlay = null;
+    let amapMainUserMarker = null;
+    let activeMainRouteKey = "";
 
     // Embedded mini-map state on "我在这里" tab
-    let hereMap = null;
-    let hereTileLayer = null;
-    let hereLayerGroup = null;
+    let hereAMap = null;
+    let hereAMapTraffic = null;
+    let hereAMapTrafficOn = false;
+    let hereAMapOverlays = [];
+    let hereAMapRouteOverlay = null;
+    let hereRouteMode = "auto"; // "auto" | "walk" | "taxi" | "metro"
+    let activeHereRouteKey = "";
+
+    // AMap routing & reverse geocoding caches
+    const routeCache = {};
+    const geocodeCache = {};
+    let amapDrivingSvc = null;
+    let amapWalkingSvc = null;
+    let amapTransferSvc = null;
+    let amapGeocoderSvc = null;
 
     // SVG map state
     let mapKey = "core";
@@ -2246,7 +2293,7 @@
 
     // "我在这里" Location state
     let simMode = "live"; // "live" | key in SIM_SCENES
-    let liveLoc = null; // { lat, lng, acc, ts } in GCJ-02
+    let liveLoc = null; // { lat, lng, acc, ts, addr? } in GCJ-02
     let liveLocStatus = "idle"; // "idle" | "loading" | "ok" | "error"
     let liveLocErr = "";
     let manualNextOffset = 0;
@@ -2274,16 +2321,16 @@
 
       if (tab === "map") {
         if (mapEngine === "real") {
-          ensureLeafletLoaded(() => {
-            initLeafletMap();
+          ensureAMapLoaded(() => {
+            initMainAMap();
             setTimeout(() => {
-              if (leafletMap) leafletMap.invalidateSize();
+              if (amapMain) amapMain.resize();
               renderRealMapLayers(false);
             }, 60);
           }, () => {
             const statusEl = document.getElementById("lmap-status");
             statusEl.style.display = "block";
-            statusEl.textContent = "当前网络无法加载在线地图组件，已为你自动切换至离线手绘小人简图~";
+            statusEl.textContent = "当前网络无法加载高德地图，已为你自动切换至离线手绘小人简图~";
             switchMapEngine("svg");
           });
         } else {
@@ -2308,11 +2355,257 @@
       document.getElementById("map-svg-panel").style.display = "none";
       switchTab("map");
       setTimeout(() => {
-        if (leafletMap) {
+        if (amapMain) {
           renderRealMapLayers(false);
-          focusPoiOnLeaflet(poiId);
+          focusPoiOnAMap(poiId);
         }
       }, 140);
+    }
+
+    /* ============================================================
+       AMAP JS API 2.0 LOADER, GEOCODING & REAL-TIME ROUTING
+       ============================================================ */
+    let amapLoadFailed = false;
+    function ensureAMapLoaded(onReady, onFail) {
+      if (typeof AMap !== "undefined") {
+        if (onReady) onReady();
+        return;
+      }
+      if (amapLoadFailed) {
+        if (onFail) onFail();
+        return;
+      }
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries++;
+        if (typeof AMap !== "undefined") {
+          clearInterval(timer);
+          if (onReady) onReady();
+        } else if (tries >= 20) {
+          clearInterval(timer);
+          amapLoadFailed = true;
+          if (onFail) onFail();
+        }
+      }, 150);
+    }
+
+    function toAMapLL(lat, lng) {
+      return [lng, lat];
+    }
+
+    function extractAMapPath(pts) {
+      const out = [];
+      if (!Array.isArray(pts)) return out;
+      for (const pt of pts) {
+        if (!pt) continue;
+        if (typeof pt.lng === "number" && typeof pt.lat === "number") out.push([pt.lng, pt.lat]);
+        else if (typeof pt.getLng === "function" && typeof pt.getLat === "function") out.push([pt.getLng(), pt.getLat()]);
+        else if (Array.isArray(pt) && pt.length >= 2) out.push([pt[0], pt[1]]);
+      }
+      return out;
+    }
+
+    function getAMapServices() {
+      if (typeof AMap === "undefined") return false;
+      if (!amapDrivingSvc && AMap.Driving) {
+        amapDrivingSvc = new AMap.Driving({ policy: AMap.DrivingPolicy ? AMap.DrivingPolicy.LEAST_TIME : 0 });
+      }
+      if (!amapWalkingSvc && AMap.Walking) {
+        amapWalkingSvc = new AMap.Walking({});
+      }
+      if (!amapTransferSvc && AMap.Transfer) {
+        amapTransferSvc = new AMap.Transfer({ city: "成都市", policy: AMap.TransferPolicy ? AMap.TransferPolicy.LEAST_TIME : 0 });
+      }
+      if (!amapGeocoderSvc && AMap.Geocoder) {
+        amapGeocoderSvc = new AMap.Geocoder({ radius: 400, extensions: "all" });
+      }
+      return true;
+    }
+
+    function coordKey(lat, lng) {
+      return lat.toFixed(4) + "," + lng.toFixed(4);
+    }
+
+    function routeCacheKey(oLat, oLng, dLat, dLng, isReturn) {
+      return coordKey(oLat, oLng) + "->" + coordKey(dLat, dLng) + (isReturn ? ":R" : ":C");
+    }
+
+    function fetchReverseGeocode(lat, lng, onDone) {
+      const key = coordKey(lat, lng);
+      const cached = geocodeCache[key];
+      if (cached && !cached.loading) {
+        if (onDone && cached.shortAddr) onDone(cached);
+        return;
+      }
+      if (cached && cached.loading) return;
+      if (!getAMapServices() || !amapGeocoderSvc) return;
+
+      geocodeCache[key] = { loading: true, address: "", shortAddr: "" };
+      amapGeocoderSvc.getAddress(new AMap.LngLat(lng, lat), (status, result) => {
+        if (status === "complete" && result && result.regeocode) {
+          const rg = result.regeocode;
+          const ac = rg.addressComponent || {};
+          const aoi = rg.aois && rg.aois[0] ? rg.aois[0].name : "";
+          const poi = rg.pois && rg.pois[0] ? rg.pois[0].name : "";
+          const street = (ac.street || "") + (ac.streetNumber || "");
+          const district = ac.district || ac.city || "";
+          const shortAddr = [district, aoi || poi || street || ac.township].filter(Boolean).join(" · ") || rg.formattedAddress || "";
+          geocodeCache[key] = { loading: false, address: rg.formattedAddress || shortAddr, shortAddr };
+          if (onDone) onDone(geocodeCache[key]);
+        } else {
+          geocodeCache[key] = { loading: false, address: "", shortAddr: "" };
+        }
+      });
+    }
+
+    function fetchRealRoutes(oLat, oLng, dLat, dLng, isReturn, onUpdate) {
+      const key = routeCacheKey(oLat, oLng, dLat, dLng, isReturn);
+      const straightKm = haversineKm(oLat, oLng, dLat, dLng);
+      if (straightKm < 0.06) return null;
+
+      if (routeCache[key]) {
+        if (routeCache[key].ready && onUpdate) onUpdate(routeCache[key], key);
+        else if (onUpdate) routeCache[key].listeners.push(onUpdate);
+        return routeCache[key];
+      }
+
+      if (!getAMapServices()) return null;
+
+      const rec = {
+        key,
+        loading: true,
+        ready: false,
+        drive: null,
+        walk: null,
+        transit: null,
+        listeners: onUpdate ? [onUpdate] : []
+      };
+      routeCache[key] = rec;
+
+      const notify = () => {
+        rec.ready = !!(rec.drive || rec.walk || rec.transit);
+        rec.listeners.forEach(fn => { try { fn(rec, key); } catch (_) {} });
+      };
+
+      const startPt = new AMap.LngLat(oLng, oLat);
+      const endPt = new AMap.LngLat(dLng, dLat);
+      let pending = 0;
+      const doneOne = () => {
+        pending--;
+        if (pending <= 0) rec.loading = false;
+        notify();
+      };
+
+      // 1. Driving (always query for real traffic time, tolls & road polyline)
+      if (amapDrivingSvc) {
+        pending++;
+        amapDrivingSvc.search(startPt, endPt, (status, result) => {
+          if (status === "complete" && result && result.routes && result.routes.length) {
+            const r = result.routes[0];
+            const path = [];
+            (r.steps || []).forEach(st => {
+              const pts = extractAMapPath(st.path);
+              for (const p of pts) path.push(p);
+            });
+            const distKm = (r.distance || 0) / 1000;
+            const min = Math.max(1, Math.round((r.time || 0) / 60));
+            const rawTaxi = Number(result.taxi_cost || 0);
+            const taxiFare = rawTaxi > 0 ? Math.round(rawTaxi) : Math.max(9, Math.round(9 + Math.max(0, distKm - 2) * 2.15));
+            const tolls = Math.round(Number(r.tolls || 0));
+            rec.drive = { distKm, min, taxiFare, tolls, path };
+          }
+          doneOne();
+        });
+      }
+
+      // 2. Walking (only when inside city & <= 6 km)
+      if (!isReturn && straightKm <= 6 && amapWalkingSvc) {
+        pending++;
+        amapWalkingSvc.search(startPt, endPt, (status, result) => {
+          if (status === "complete" && result && result.routes && result.routes.length) {
+            const r = result.routes[0];
+            const path = [];
+            (r.steps || []).forEach(st => {
+              const pts = extractAMapPath(st.path);
+              for (const p of pts) path.push(p);
+            });
+            rec.walk = {
+              distKm: (r.distance || 0) / 1000,
+              min: Math.max(1, Math.round((r.time || 0) / 60)),
+              path
+            };
+          }
+          doneOne();
+        });
+      }
+
+      // 3. Transit / Metro (only inside Chengdu, 1 km ~ 55 km)
+      if (!isReturn && straightKm >= 1.0 && straightKm <= 55 && amapTransferSvc) {
+        pending++;
+        amapTransferSvc.search(startPt, endPt, (status, result) => {
+          if (status === "complete" && result && result.plans && result.plans.length) {
+            const pl = result.plans[0];
+            const path = [];
+            const lineNames = [];
+            (pl.segments || []).forEach(seg => {
+              const t = seg.transit || {};
+              if (t.lines && t.lines.length) {
+                const nm = String(t.lines[0].name || "").replace(/\(.*?\)/g, "").trim();
+                if (nm && !lineNames.includes(nm)) lineNames.push(nm);
+              }
+              const pts = extractAMapPath(t.path || seg.path);
+              for (const p of pts) path.push(p);
+            });
+            rec.transit = {
+              distKm: (pl.distance || 0) / 1000,
+              min: Math.max(1, Math.round((pl.time || 0) / 60)),
+              cost: Math.round(Number(pl.cost || 0)),
+              summary: lineNames.length ? lineNames.slice(0, 2).join(" → ") : "公交/地铁方案",
+              path
+            };
+          }
+          doneOne();
+        });
+      }
+
+      if (pending === 0) rec.loading = false;
+      return rec;
+    }
+
+    function mergeEtaWithReal(est, realRec, isReturn) {
+      const merged = Object.assign({}, est, { isReal: false, tolls: 215, transitSummary: "", realDriveDistKm: null, realWalkDistKm: null });
+      if (!realRec || !realRec.ready) return merged;
+
+      if (realRec.drive) {
+        merged.isReal = true;
+        merged.taxiMin = realRec.drive.min;
+        merged.taxiFare = realRec.drive.taxiFare;
+        merged.realDriveDistKm = realRec.drive.distKm;
+        merged.roadKm = realRec.drive.distKm;
+        if (realRec.drive.tolls > 0) merged.tolls = realRec.drive.tolls;
+        if (isReturn) {
+          // Real driving time + realistic 35 min buffer for 2 winter highway service stops
+          const totalWithStops = realRec.drive.min + 35;
+          merged.taxiMin = totalWithStops;
+          merged.altText = fmtMin(realRec.drive.min);
+          merged.altSub = `高德实时${Math.round(realRec.drive.distKm)}km`;
+        }
+      }
+      if (realRec.walk) {
+        merged.isReal = true;
+        merged.walkMin = realRec.walk.min;
+        merged.realWalkDistKm = realRec.walk.distKm;
+      }
+      if (realRec.transit) {
+        merged.isReal = true;
+        merged.metroMin = realRec.transit.min;
+        merged.transitSummary = realRec.transit.summary;
+      }
+      if (!isReturn) {
+        const wKm = merged.realWalkDistKm != null ? merged.realWalkDistKm : merged.roadKm;
+        merged.best = wKm <= 1.6 ? "walk" : (merged.roadKm >= 16 && realRec.transit ? "metro" : "taxi");
+      }
+      return merged;
     }
 
     /* ============================================================
@@ -2333,14 +2626,37 @@
         else if (m === 1 && d === 3) tripDay = 3;
         return {
           lat: liveLoc.lat, lng: liveLoc.lng, isSim: false,
-          acc: liveLoc.acc, ts: liveLoc.ts,
+          acc: liveLoc.acc, ts: liveLoc.ts, addr: liveLoc.addr || "",
           day: tripDay, minOfDay: now.getHours() * 60 + now.getMinutes()
         };
       }
       return null;
     }
 
-    function requestLiveLocation(onDone) {
+    function applyLocatedCoords(gLat, gLng, acc, formattedAddr, onDone) {
+      liveLoc = {
+        lat: gLat,
+        lng: gLng,
+        acc: Math.round(acc || 30),
+        ts: new Date(),
+        addr: formattedAddr || ""
+      };
+      liveLocStatus = "ok";
+      manualNextOffset = 0;
+      hereRouteMode = "auto";
+      renderHereView();
+      if (amapMain) updateAMapMainUserMarker();
+      showToast("高德定位成功！正在计算实时路况耗时...");
+      fetchReverseGeocode(gLat, gLng, geo => {
+        if (liveLoc && coordKey(liveLoc.lat, liveLoc.lng) === coordKey(gLat, gLng) && geo.shortAddr) {
+          liveLoc.addr = geo.shortAddr;
+          if (activeTab === "here") renderHereView();
+        }
+      });
+      if (onDone) onDone(liveLoc);
+    }
+
+    function requestBrowserGeolocation(onDone) {
       if (!navigator.geolocation) {
         liveLocStatus = "error";
         liveLocErr = "当前浏览器不支持定位，可点下方模拟场景体验";
@@ -2348,28 +2664,10 @@
         showToast(liveLocErr);
         return;
       }
-      liveLocStatus = "loading";
-      liveLocErr = "";
-      simMode = "live";
-      updateSimChipsUI();
-      renderHereView();
-      showToast("正在获取手机 GPS 定位...");
-
       navigator.geolocation.getCurrentPosition(
         pos => {
           const [gLat, gLng] = wgs84ToGcj02(pos.coords.longitude, pos.coords.latitude);
-          liveLoc = {
-            lat: gLat,
-            lng: gLng,
-            acc: Math.round(pos.coords.accuracy || 30),
-            ts: new Date()
-          };
-          liveLocStatus = "ok";
-          manualNextOffset = 0;
-          renderHereView();
-          if (leafletMap) updateLeafletUserMarker();
-          showToast("定位成功！已更新实时位置与下一站耗时");
-          if (onDone) onDone(liveLoc);
+          applyLocatedCoords(gLat, gLng, pos.coords.accuracy, "", onDone);
         },
         err => {
           liveLocStatus = "error";
@@ -2383,123 +2681,77 @@
       );
     }
 
+    function requestLiveLocation(onDone) {
+      liveLocStatus = "loading";
+      liveLocErr = "";
+      simMode = "live";
+      updateSimChipsUI();
+      renderHereView();
+      showToast("正在获取高德高精度定位...");
+
+      if (typeof AMap !== "undefined" && AMap.Geolocation) {
+        try {
+          const geoloc = new AMap.Geolocation({
+            enableHighAccuracy: true,
+            timeout: 9000,
+            convert: true,
+            GeoLocationFirst: true,
+            needAddress: true
+          });
+          geoloc.getCurrentPosition((status, result) => {
+            if (status === "complete" && result && result.position) {
+              const p = result.position;
+              const lat = typeof p.lat === "number" ? p.lat : p.getLat();
+              const lng = typeof p.lng === "number" ? p.lng : p.getLng();
+              applyLocatedCoords(lat, lng, result.accuracy || 30, result.formattedAddress || "", onDone);
+            } else {
+              requestBrowserGeolocation(onDone);
+            }
+          });
+          return;
+        } catch (_) {}
+      }
+      requestBrowserGeolocation(onDone);
+    }
+
     /* ============================================================
-       REAL EMBEDDED LEAFLET MAP (AMAP TILES + FALLBACK CDN)
+       REAL EMBEDDED AMAP JS API 2.0 (BIG MAP TAB)
        ============================================================ */
-    let leafletLoading = false;
-    let leafletLoadFailed = false;
-    const leafletReadyQueue = [];
-    const leafletFailQueue = [];
-
-    function ensureLeafletLoaded(onReady, onFail) {
-      if (typeof L !== "undefined") {
-        if (onReady) onReady();
-        return;
-      }
-      if (leafletLoadFailed) {
-        if (onFail) onFail();
-        return;
-      }
-      if (onReady) leafletReadyQueue.push(onReady);
-      if (onFail) leafletFailQueue.push(onFail);
-      if (leafletLoading) return;
-      leafletLoading = true;
-
-      const statusEl = document.getElementById("lmap-status");
-      if (statusEl) {
-        statusEl.style.display = "block";
-        statusEl.textContent = "正在尝试备用地图源加载真实地图...";
-      }
-
-      const css2 = document.createElement("link");
-      css2.rel = "stylesheet";
-      css2.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-      document.head.appendChild(css2);
-
-      const s2 = document.createElement("script");
-      s2.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-      s2.onload = () => {
-        leafletLoading = false;
-        if (statusEl) statusEl.style.display = "none";
-        while (leafletReadyQueue.length) {
-          const fn = leafletReadyQueue.shift();
-          try { fn(); } catch (_) {}
-        }
-        leafletFailQueue.length = 0;
-      };
-      s2.onerror = () => {
-        leafletLoading = false;
-        leafletLoadFailed = true;
-        while (leafletFailQueue.length) {
-          const fn = leafletFailQueue.shift();
-          try { fn(); } catch (_) {}
-        }
-        leafletReadyQueue.length = 0;
-      };
-      document.head.appendChild(s2);
-    }
-
-    function toMapCoords(gcjLat, gcjLng) {
-      if (lmapTileMode === "carto") return gcj02ToWgs84(gcjLng, gcjLat);
-      return [gcjLat, gcjLng];
-    }
-
-    function createTileLayer() {
-      if (lmapTileMode === "amap") {
-        return L.tileLayer(
-          "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
-          { subdomains: ["1", "2", "3", "4"], maxZoom: 18, minZoom: 5, attribution: "高德地图" }
-        );
-      }
-      return L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-        { subdomains: "abcd", maxZoom: 18, minZoom: 5, attribution: "CARTO / OSM" }
-      );
-    }
-
-    function applyTileLayer() {
-      if (leafletMap) {
-        if (leafletTileLayer) leafletMap.removeLayer(leafletTileLayer);
-        leafletTileLayer = createTileLayer().addTo(leafletMap);
-      }
-      if (hereMap) {
-        if (hereTileLayer) hereMap.removeLayer(hereTileLayer);
-        hereTileLayer = createTileLayer().addTo(hereMap);
-      }
-      document.getElementById("btn-lmap-tile").textContent = lmapTileMode === "amap" ? "高德底图" : "简约底图";
-    }
-
-    function buildUserGpsIcon() {
-      return L.divIcon({
-        className: "",
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-        html: `
-          <div class="user-gps-pin">
-            <div class="user-gps-pulse"></div>
-            <div class="user-gps-core">
-              <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="12" cy="8.5" r="4.8" fill="#FFF7ED" stroke="#1E293B" stroke-width="1.5"/>
-                <path d="M7.5 8 Q12 3 16.5 8" fill="#1E293B"/>
-                <rect x="8" y="13" width="8" height="3.2" rx="1.6" fill="#E11D48"/>
-                <path d="M8.5 16.2 Q12 15.2 15.5 16.2 L16.2 21 H7.8 Z" fill="#0F766E"/>
-              </svg>
-            </div>
+    function buildUserGpsHtml() {
+      return `
+        <div class="user-gps-pin">
+          <div class="user-gps-pulse"></div>
+          <div class="user-gps-core">
+            <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8.5" r="4.8" fill="#FFF7ED" stroke="#1E293B" stroke-width="1.5"/>
+              <path d="M7.5 8 Q12 3 16.5 8" fill="#1E293B"/>
+              <rect x="8" y="13" width="8" height="3.2" rx="1.6" fill="#E11D48"/>
+              <path d="M8.5 16.2 Q12 15.2 15.5 16.2 L16.2 21 H7.8 Z" fill="#0F766E"/>
+            </svg>
           </div>
-        `
-      });
+        </div>
+      `;
     }
 
-    function initLeafletMap() {
-      if (leafletMap || typeof L === "undefined") return;
-      leafletMap = L.map("leaflet-map", {
-        center: toMapCoords(30.6585, 104.0785),
+    function applyAMapStyles() {
+      const styleUrl = amapStyleMode === "whitesmoke" ? "amap://styles/whitesmoke" : "amap://styles/normal";
+      if (amapMain) amapMain.setMapStyle(styleUrl);
+      if (hereAMap) hereAMap.setMapStyle(styleUrl);
+      document.getElementById("btn-lmap-tile").textContent = amapStyleMode === "whitesmoke" ? "标准底图" : "清爽底图";
+    }
+
+    function initMainAMap() {
+      if (amapMain || typeof AMap === "undefined") return;
+      amapMain = new AMap.Map("leaflet-map", {
+        center: toAMapLL(30.6585, 104.0785),
         zoom: 14,
-        zoomControl: false,
-        tap: true
+        viewMode: "2D",
+        mapStyle: amapStyleMode === "whitesmoke" ? "amap://styles/whitesmoke" : "amap://styles/normal",
+        resizeEnable: true
       });
-      L.control.zoom({ position: "topleft" }).addTo(leafletMap);
-      applyTileLayer();
+      amapMainTraffic = new AMap.TileLayer.Traffic({ zIndex: 10, autoRefresh: true, interval: 180 });
+      amapMainTraffic.setMap(amapMain);
+      if (!amapMainTrafficOn) amapMainTraffic.hide();
       renderRealMapLayers(true);
     }
 
@@ -2508,123 +2760,175 @@
       return POIS.filter(p => p.days.includes(lmapFilter));
     }
 
-    function updateLeafletUserMarker() {
-      if (!leafletMap) return;
-      if (leafletUserMarker) {
-        leafletMap.removeLayer(leafletUserMarker);
-        leafletUserMarker = null;
+    function updateAMapMainUserMarker() {
+      if (!amapMain) return;
+      if (amapMainUserMarker) {
+        amapMain.remove(amapMainUserMarker);
+        amapMainUserMarker = null;
       }
       const pos = getActivePosition();
       if (!pos) return;
-      const coords = toMapCoords(pos.lat, pos.lng);
-      leafletUserMarker = L.marker(coords, { icon: buildUserGpsIcon(), zIndexOffset: 900 }).addTo(leafletMap);
-      leafletUserMarker.bindTooltip(pos.isSim ? "我在模拟位置" : "我在这里", { direction: "top", offset: [0, -14] });
+      amapMainUserMarker = new AMap.Marker({
+        position: toAMapLL(pos.lat, pos.lng),
+        content: buildUserGpsHtml(),
+        anchor: "center",
+        zIndex: 300,
+        title: pos.isSim ? "我在模拟位置" : "我在这里"
+      });
+      amapMain.add(amapMainUserMarker);
+    }
+
+    function drawMainRoutePolyline(path, isReal, isWalk, useUserOrigin) {
+      if (!amapMain) return;
+      if (amapMainRouteOverlay) {
+        amapMain.remove(amapMainRouteOverlay);
+        amapMainRouteOverlay = null;
+      }
+      if (!path || path.length < 2) return;
+      amapMainRouteOverlay = new AMap.Polyline({
+        path,
+        strokeColor: isWalk ? "#0F766E" : (useUserOrigin ? "#2563EB" : "#0F766E"),
+        strokeWeight: isReal ? 5 : 3,
+        strokeOpacity: isReal ? 0.9 : 0.78,
+        strokeStyle: isReal && !isWalk ? "solid" : "dashed",
+        lineJoin: "round",
+        lineCap: "round",
+        showDir: isReal && !isWalk,
+        zIndex: 60
+      });
+      amapMain.add(amapMainRouteOverlay);
     }
 
     function renderRealMapLayers(shouldFit) {
-      if (!leafletMap) return;
-      Object.values(leafletMarkers).forEach(m => leafletMap.removeLayer(m));
-      leafletMarkers = {};
-      if (leafletRouteLine) { leafletMap.removeLayer(leafletRouteLine); leafletRouteLine = null; }
-      if (leafletFocusLine) { leafletMap.removeLayer(leafletFocusLine); leafletFocusLine = null; }
+      if (!amapMain) return;
+      if (amapMainOverlays.length) {
+        amapMain.remove(amapMainOverlays);
+        amapMainOverlays = [];
+      }
+      if (amapMainRouteOverlay) {
+        amapMain.remove(amapMainRouteOverlay);
+        amapMainRouteOverlay = null;
+      }
 
       const list = getFilteredPois();
       if (!list.some(p => p.id === selectedPoiId)) selectedPoiId = list[0].id;
 
-      const latlngs = [];
       list.forEach(p => {
-        const ll = toMapCoords(p.lat, p.lng);
-        latlngs.push(ll);
         const isSel = p.id === selectedPoiId;
-        const icon = L.divIcon({
-          className: "",
-          iconSize: [72, 46],
-          iconAnchor: [36, 14],
-          html: `
+        const m = new AMap.Marker({
+          position: toAMapLL(p.lat, p.lng),
+          anchor: "top-center",
+          offset: new AMap.Pixel(0, -14),
+          zIndex: isSel ? 220 : 120,
+          content: `
             <div class="cd-pin ${isSel ? "selected" : ""}">
               <div class="cd-pin-dot" style="background:${p.color};">${p.num}</div>
               <div class="cd-pin-lbl">${p.short}</div>
             </div>
           `
         });
-        const marker = L.marker(ll, { icon, zIndexOffset: isSel ? 500 : 100 }).addTo(leafletMap);
-        marker.on("click", () => {
+        m.on("click", () => {
           selectedPoiId = p.id;
           renderRealMapLayers(false);
-          focusPoiOnLeaflet(p.id);
+          focusPoiOnAMap(p.id);
         });
-        leafletMarkers[p.id] = marker;
+        amapMain.add(m);
+        amapMainOverlays.push(m);
       });
 
-      // Draw day route polyline when viewing a single day
+      // Draw day sequence dashed guide when viewing a single day
       if (lmapFilter === "d1" || lmapFilter === "d2" || lmapFilter === "d3") {
         const dayNum = Number(lmapFilter.slice(1));
         const pts = TIMELINES[planKey]
           .filter(t => t.day === dayNum && t.poiId !== "hanzhong")
           .map(t => getPoi(t.poiId))
-          .map(p => toMapCoords(p.lat, p.lng));
+          .map(p => toAMapLL(p.lat, p.lng));
         if (pts.length > 1) {
-          leafletRouteLine = L.polyline(pts, {
-            color: "#0F766E", weight: 3, opacity: 0.72, dashArray: "6 6"
-          }).addTo(leafletMap);
+          const dayLine = new AMap.Polyline({
+            path: pts,
+            strokeColor: "#94A3B8",
+            strokeWeight: 2.5,
+            strokeOpacity: 0.72,
+            strokeStyle: "dashed",
+            zIndex: 30
+          });
+          amapMain.add(dayLine);
+          amapMainOverlays.push(dayLine);
         }
       }
 
-      // Draw dashed link from User GPS (if in Chengdu) or Hotel -> Selected POI
       const sel = getPoi(selectedPoiId);
       const pos = getActivePosition();
       const useUserOrigin = pos && haversineKm(pos.lat, pos.lng, 30.6615, 104.0772) < 60;
       const origLat = useUserOrigin ? pos.lat : 30.6615;
       const origLng = useUserOrigin ? pos.lng : 104.0772;
-      if (haversineKm(origLat, origLng, sel.lat, sel.lng) > 0.08) {
-        leafletFocusLine = L.polyline(
-          [toMapCoords(origLat, origLng), toMapCoords(sel.lat, sel.lng)],
-          { color: useUserOrigin ? "#2563EB" : "#0F766E", weight: 2.5, opacity: 0.8, dashArray: "5 6" }
-        ).addTo(leafletMap);
-      }
+      const straightKm = haversineKm(origLat, origLng, sel.lat, sel.lng);
 
-      updateLeafletUserMarker();
+      updateAMapMainUserMarker();
 
-      if (shouldFit && latlngs.length) {
-        if (lmapFilter === "all") {
-          // Focus on central Chengdu so pins aren't overly squished by Shuangliu/Panda
-          leafletMap.fitBounds(L.latLngBounds(latlngs), { padding: [36, 36], maxZoom: 15 });
+      // Immediately draw dashed preview or cached real road route
+      const rKey = routeCacheKey(origLat, origLng, sel.lat, sel.lng, false);
+      activeMainRouteKey = rKey;
+      const cachedRoute = routeCache[rKey];
+
+      if (straightKm > 0.08) {
+        if (cachedRoute && cachedRoute.ready) {
+          const pickWalk = cachedRoute.walk && cachedRoute.walk.distKm <= 1.6;
+          const rPath = pickWalk ? cachedRoute.walk.path : (cachedRoute.drive ? cachedRoute.drive.path : null);
+          if (rPath && rPath.length > 1) drawMainRoutePolyline(rPath, true, pickWalk, useUserOrigin);
+          else drawMainRoutePolyline([toAMapLL(origLat, origLng), toAMapLL(sel.lat, sel.lng)], false, false, useUserOrigin);
         } else {
-          leafletMap.fitBounds(L.latLngBounds(latlngs), { padding: [42, 42], maxZoom: 16 });
+          drawMainRoutePolyline([toAMapLL(origLat, origLng), toAMapLL(sel.lat, sel.lng)], false, false, useUserOrigin);
+          fetchRealRoutes(origLat, origLng, sel.lat, sel.lng, false, (rec, k) => {
+            if (k !== activeMainRouteKey || !amapMain) return;
+            const pickWalk = rec.walk && rec.walk.distKm <= 1.6;
+            const rPath = pickWalk ? rec.walk.path : (rec.drive ? rec.drive.path : null);
+            if (rPath && rPath.length > 1) drawMainRoutePolyline(rPath, true, pickWalk, useUserOrigin);
+            renderRealMapDetailAndList(list, sel, pos, useUserOrigin, rec);
+          });
         }
       }
 
-      renderRealMapDetailAndList(list, sel, pos, useUserOrigin);
+      if (shouldFit && amapMainOverlays.length) {
+        amapMain.setFitView(amapMainOverlays, false, [46, 36, 36, 76], 15);
+      }
+
+      renderRealMapDetailAndList(list, sel, pos, useUserOrigin, cachedRoute);
     }
 
-    function focusPoiOnLeaflet(poiId) {
-      if (!leafletMap) return;
+    function focusPoiOnAMap(poiId) {
+      if (!amapMain) return;
       const p = getPoi(poiId);
       const pos = getActivePosition();
       const useUserOrigin = pos && haversineKm(pos.lat, pos.lng, 30.6615, 104.0772) < 60;
-      if (useUserOrigin && haversineKm(pos.lat, pos.lng, p.lat, p.lng) > 0.15) {
-        const b = L.latLngBounds([toMapCoords(pos.lat, pos.lng), toMapCoords(p.lat, p.lng)]);
-        leafletMap.fitBounds(b, { padding: [52, 52], maxZoom: 16 });
+      if (useUserOrigin && amapMainUserMarker && haversineKm(pos.lat, pos.lng, p.lat, p.lng) > 0.15) {
+        const targets = [amapMainUserMarker];
+        if (amapMainRouteOverlay) targets.push(amapMainRouteOverlay);
+        amapMain.setFitView(targets, false, [52, 40, 40, 76], 16);
       } else {
-        leafletMap.flyTo(toMapCoords(p.lat, p.lng), p.id === "qiaoyiqiao" || p.id === "panda" ? 14 : 15, { duration: 0.45 });
+        amapMain.setZoomAndCenter(p.id === "qiaoyiqiao" || p.id === "panda" ? 14 : 15, toAMapLL(p.lat, p.lng), false);
       }
     }
 
-    function renderRealMapDetailAndList(list, sel, pos, useUserOrigin) {
+    function renderRealMapDetailAndList(list, sel, pos, useUserOrigin, realRec) {
       const originName = useUserOrigin ? (pos.isSim ? "模拟位置" : "你当前位置") : "宜必思酒店";
       const oLat = useUserOrigin ? pos.lat : 30.6615;
       const oLng = useUserOrigin ? pos.lng : 104.0772;
       const km = haversineKm(oLat, oLng, sel.lat, sel.lng);
-      const eta = estimateTravel(km, false);
+      const eta = mergeEtaWithReal(estimateTravel(km, false), realRec, false);
+      const showDist = eta.best === "walk" && eta.realWalkDistKm != null
+        ? fmtDist(eta.realWalkDistKm)
+        : (eta.realDriveDistKm != null ? fmtDist(eta.realDriveDistKm) : fmtDist(km));
+      const srcTag = eta.isReal ? "高德实测" : "距";
       const distBadge = km < 0.08
         ? `就在${originName}`
-        : `距${originName} ${fmtDist(km)} · ${eta.best === "walk" ? "步行约" + eta.walkMin + "分" : "打车约" + eta.taxiMin + "分"}`;
+        : `${srcTag}${originName === "宜必思酒店" && eta.isReal ? "" : originName} ${showDist} · ${eta.best === "walk" ? "步行" + eta.walkMin + "分" : "驾车" + eta.taxiMin + "分"}`;
 
       const detail = document.getElementById("lmap-detail");
       detail.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;">
           <span style="font-size:12px;font-weight:700;color:var(--teal-700);">点位 ${sel.num} · ${sel.say}</span>
-          <span class="pill ${useUserOrigin ? "info" : "ok"}">${distBadge}</span>
+          <span class="pill ${eta.isReal || useUserOrigin ? "info" : "ok"}">${distBadge}</span>
         </div>
         <div style="font-size:16px;font-weight:700;color:var(--slate-900);margin-bottom:2px;">${sel.name}</div>
         <div style="font-size:12px;color:var(--slate-500);margin-bottom:8px;">${sel.area}</div>
@@ -2658,7 +2962,7 @@
         li.addEventListener("click", () => {
           selectedPoiId = li.dataset.pid;
           renderRealMapLayers(false);
-          focusPoiOnLeaflet(selectedPoiId);
+          focusPoiOnAMap(selectedPoiId);
         });
       });
     }
@@ -2669,16 +2973,16 @@
       document.getElementById("map-real-panel").style.display = eng === "real" ? "block" : "none";
       document.getElementById("map-svg-panel").style.display = eng === "svg" ? "block" : "none";
       if (eng === "real") {
-        ensureLeafletLoaded(() => {
-          initLeafletMap();
+        ensureAMapLoaded(() => {
+          initMainAMap();
           setTimeout(() => {
-            if (leafletMap) leafletMap.invalidateSize();
+            if (amapMain) amapMain.resize();
             renderRealMapLayers(true);
           }, 60);
         }, () => {
           const statusEl = document.getElementById("lmap-status");
           statusEl.style.display = "block";
-          statusEl.textContent = "当前网络无法加载在线地图组件，已为你自动切换至离线手绘小人简图~";
+          statusEl.textContent = "当前网络无法加载高德地图，已为你自动切换至离线手绘小人简图~";
           switchMapEngine("svg");
         });
       } else {
@@ -2700,11 +3004,21 @@
 
     document.getElementById("btn-lmap-locate").addEventListener("click", () => {
       requestLiveLocation(loc => {
-        if (leafletMap) {
-          leafletMap.flyTo(toMapCoords(loc.lat, loc.lng), 15, { duration: 0.6 });
+        if (amapMain) {
+          amapMain.setZoomAndCenter(15, toAMapLL(loc.lat, loc.lng), false);
           renderRealMapLayers(false);
         }
       });
+    });
+
+    document.getElementById("btn-lmap-traffic").addEventListener("click", function () {
+      amapMainTrafficOn = !amapMainTrafficOn;
+      this.classList.toggle("active", amapMainTrafficOn);
+      if (amapMainTraffic) {
+        if (amapMainTrafficOn) amapMainTraffic.show();
+        else amapMainTraffic.hide();
+      }
+      showToast(amapMainTrafficOn ? "已开启高德红黄绿实时路况" : "已关闭实时路况图层");
     });
 
     document.getElementById("btn-lmap-fit").addEventListener("click", () => {
@@ -2712,14 +3026,13 @@
     });
 
     document.getElementById("btn-lmap-tile").addEventListener("click", () => {
-      lmapTileMode = lmapTileMode === "amap" ? "carto" : "amap";
-      applyTileLayer();
-      renderRealMapLayers(false);
-      showToast(lmapTileMode === "amap" ? "已切换：高德中文街景底图" : "已切换：简约英文/中文底图");
+      amapStyleMode = amapStyleMode === "normal" ? "whitesmoke" : "normal";
+      applyAMapStyles();
+      showToast(amapStyleMode === "whitesmoke" ? "已切换：清爽极简底图" : "已切换：高德标准底图");
     });
 
     /* ============================================================
-       TAB 3: 我在这里 (LOCATION + NEXT STOP ETA + SMART ADVICE)
+       TAB 3: 我在这里 (LOCATION + REAL AMAP ROUTING + SMART ADVICE)
        ============================================================ */
     function updateSimChipsUI() {
       document.querySelectorAll("#sim-chips .chip-btn").forEach(b => {
@@ -2742,15 +3055,12 @@
       } else {
         const distToChengdu = haversineKm(pos.lat, pos.lng, 30.6615, 104.0772);
         if (distToChengdu > 50) {
-          // Outside Chengdu -> Next stop is Ibis Hotel (or if Day 3 afternoon, Hanzhong)
           baseIdx = pos.day === 3 && pos.minOfDay >= 11 * 60 ? tl.length - 1 : 0;
         } else {
-          // Inside Chengdu: find matching slot by trip day & time
-          const effDay = pos.day || 2; // If testing live inside Chengdu before Jan 1, assume Day 2 core tour
+          const effDay = pos.day || 2;
           let found = tl.findIndex(item => item.day > effDay || (item.day === effDay && item.end > pos.minOfDay));
           if (found === -1) found = tl.length - 1;
 
-          // If user is already right at that stop (< 300m) and past midpoint or in sim mode, advance to NEXT stop!
           const curPoi = getPoi(tl[found].poiId);
           const distCur = haversineKm(pos.lat, pos.lng, curPoi.lat, curPoi.lng);
           if (distCur < 0.35 && found < tl.length - 1) {
@@ -2771,8 +3081,8 @@
       if (!pos) {
         list.push({
           type: "ok", ico: "1",
-          t: "出发前可点上方按钮，或先选模拟场景体验",
-          d: "开启手机定位后，这里会实时算出你到下一站的步行/打车耗时，并在 1/3 自动紧盯 19:30 回汉中死线。"
+          t: "已接入高德实时路况 · 点定位或模拟场景体验",
+          d: "开启定位后会实时解析你所在的精确街道，用高德驾车/步行/地铁算路画出贴路路线，并在 1/3 自动紧盯 19:30 回汉中死线。"
         });
         list.push({
           type: "urgent", ico: "!",
@@ -2790,12 +3100,12 @@
       // Case 1: Outside Chengdu (e.g. still in Hanzhong or on G5 highway)
       if (distCd > 50) {
         const distHz = haversineKm(pos.lat, pos.lng, HANZHONG.lat, HANZHONG.lng);
-        const hwyKm = Math.round(distCd * 1.3);
-        const hwyHrs = (hwyKm / 78).toFixed(1);
+        const hwyKm = eta.realDriveDistKm ? Math.round(eta.realDriveDistKm) : Math.round(distCd * 1.3);
+        const hwyTimeStr = eta.isReal ? fmtMin(eta.taxiMin) : ((hwyKm / 78).toFixed(1) + " 小时");
         list.push({
           type: "ok", ico: "路",
-          t: distHz < 45 ? "你目前在汉中附近，距成都宜必思约 " + hwyKm + " km" : "当前距成都宜必思公路约 " + hwyKm + " km",
-          d: `按冬季 G5 高速均速估算车程约 ${hwyHrs} 小时（含进服务区休整）。快进成都前 1 小时，记得让副驾在大众点评提前取五里关/蜀九香火锅的号！`
+          t: distHz < 45 ? "你目前在汉中附近，距成都宜必思公路约 " + hwyKm + " km" : "当前距成都宜必思公路约 " + hwyKm + " km",
+          d: `${eta.isReal ? "高德实时路况预计车程 " : "估算车程约 "}${hwyTimeStr}（高速费约 ¥${eta.tolls || 215}）。快进成都前 1 小时，记得让副驾在大众点评提前取五里关/蜀九香火锅的号！`
         });
         list.push({
           type: "warn", ico: "停",
@@ -2814,7 +3124,6 @@
       const hour = Math.floor(pos.minOfDay / 60);
       const isDay3 = pos.day === 3;
 
-      // Return-day 19:30 Hanzhong deadline guard (highest priority!)
       if (isDay3) {
         const minToDeadline = 19 * 60 + 30 - pos.minOfDay;
         const hrsLeft = (minToDeadline / 60).toFixed(1);
@@ -2825,7 +3134,7 @@
           t: needLeaveMin > 0
             ? `距 19:30 到汉中还剩 ${hrsLeft} 小时 · 建议 ${fmtMin(needLeaveMin)} 内发车`
             : `已过 11:30 推荐发车点！请尽快回宜必思取车上 G5`,
-          d: "元旦返程高峰 + 秦巴山区服务区休整按 6.5–7.5 小时估算，最晚不超过 12:00 发车才能稳稳卡在 19:30 前抵汉中。"
+          d: `已联动高德 G5 实时路况${eta.isReal ? "（当前开回汉中约 " + eta.altText + "，另预留 35 分钟服务区休整）" : "（按元旦返程 6.5–7.5 小时估算）"}，最晚不超过 12:00 发车才能稳稳卡在 19:30 前抵汉中。`
         });
         list.push({
           type: "ok", ico: "礼",
@@ -2834,12 +3143,11 @@
         });
       }
 
-      // Context-aware next stop & location tips
       if (nearestPoi.id === "panda" && nearestKm < 2.5) {
         list.push({
           type: "urgent", ico: "号",
           t: "出熊猫基地前立刻手机取「马旺子」的号！",
-          d: "西门打车回太古里约 25–30 分钟（3人拼车人均约 ¥10），提前取号下车直接吃毛血旺和甜烧白，省去 40 分钟排队。"
+          d: `西门打车回太古里${eta.isReal ? "当前实测约 " + eta.taxiMin + " 分钟" : "约 25–30 分钟"}（3人拼车人均约 ¥${Math.ceil(eta.taxiFare / 3)}），提前取号下车直接吃毛血旺和甜烧白。`
         });
         list.push({
           type: "ok", ico: "糕",
@@ -2849,11 +3157,10 @@
       } else if (nearestPoi.id === "scimuseum" && nearestKm < 1.2) {
         list.push({
           type: "ok", ico: "糕",
-          t: "出科技馆打车 8 分钟直奔「贺记蛋烘糕总店」",
+          t: "出科技馆打车直奔「贺记蛋烘糕总店」",
           d: "文庙西街离天府广场极近！3 人点齐奶油肉松、麻辣牛肉、怪味土豆丝，趁热 5 分钟内吃完再回宜必思冲澡歇脚。"
         });
       } else if (hour >= 20 || hour < 2) {
-        // Nighttime bar recommendations sorted by live proximity!
         const nearbyBars = POIS.filter(p => p.cat === "bar")
           .map(b => ({ b, km: haversineKm(pos.lat, pos.lng, b.lat, b.lng) }))
           .sort((a, b) => a.km - b.km)
@@ -2880,19 +3187,18 @@
         list.push({
           type: "urgent", ico: "号",
           t: "正值晚饭高峰，先线上取号再出门！",
-          d: `下一站「${nextPoi.name}」距你 ${fmtDist(nextKm)}，${eta.best === "walk" ? "步行约 " + eta.walkMin + " 分钟" : "打车约 " + eta.taxiMin + " 分钟"}。建议现在就在大众点评取号，到店直接坐。`
+          d: `下一站「${nextPoi.name}」${eta.best === "walk" ? "步行约 " + eta.walkMin + " 分钟" : "当前驾车约 " + eta.taxiMin + " 分钟"}。建议现在就在大众点评取号，到店直接坐。`
         });
       }
 
-      // Always add a practical transport tip for next stop if not already Day 3 highway
       if (nextPoi.id !== "hanzhong") {
         let modeAdvice = "";
         if (nextPoi.id === "qiaoyiqiao") {
-          modeAdvice = "去双流乔一乔总店强烈建议坐地铁 3 号线直达东升站（不堵车），或者干脆在宜必思点同城闪送省 2 小时来回。";
+          modeAdvice = `去双流乔一乔总店强烈建议坐地铁${eta.transitSummary ? "（" + eta.transitSummary + "，约 " + eta.metroMin + " 分钟）" : " 3 号线直达东升站"}不堵车，或在宜必思点同城闪送省 2 小时来回。`;
         } else if (eta.best === "walk") {
-          modeAdvice = `距下一站仅 ${fmtDist(nextKm)}，步行约 ${eta.walkMin} 分钟最舒服，比打车等红灯还快。`;
+          modeAdvice = `实际步行约 ${fmtDist(eta.realWalkDistKm || eta.roadKm)}（${eta.walkMin} 分钟），散步过去最舒服，比打车等红灯还快。`;
         } else {
-          modeAdvice = `距下一站约 ${fmtDist(nextKm)}，3 个人直接打车最划算（预计 ${eta.taxiMin} 分钟，车费约 ¥${eta.taxiFare}，人均仅 ¥${Math.ceil(eta.taxiFare / 3)}）。`;
+          modeAdvice = `实际路程约 ${fmtDist(eta.realDriveDistKm || eta.roadKm)}，3 个人直接打车最划算（${eta.isReal ? "高德实时 " : "预计 "}${eta.taxiMin} 分钟，车费约 ¥${eta.taxiFare}，人均仅 ¥${Math.ceil(eta.taxiFare / 3)}）。`;
         }
         list.push({ type: "ok", ico: "行", t: "前往下一站交通建议", d: modeAdvice });
       }
@@ -2904,7 +3210,19 @@
       const pos = getActivePosition();
       document.getElementById("here-plan-tag").textContent = `当前按方案${planKey}推算`;
 
-      // Compute nearest POI
+      // Reverse geocode active position (cached) so we can show exact street address
+      let geoAddr = "";
+      if (pos) {
+        const gKey = coordKey(pos.lat, pos.lng);
+        if (pos.addr) geoAddr = pos.addr;
+        else if (geocodeCache[gKey] && geocodeCache[gKey].shortAddr) geoAddr = geocodeCache[gKey].shortAddr;
+        else if (!geocodeCache[gKey]) {
+          fetchReverseGeocode(pos.lat, pos.lng, geo => {
+            if (geo.shortAddr && activeTab === "here") renderHereView();
+          });
+        }
+      }
+
       let nearest = POIS[0];
       let nearestKm = 0;
       if (pos) {
@@ -2915,14 +3233,14 @@
 
       const hero = document.getElementById("here-hero");
       let badgeDot = "idle";
-      let badgeTxt = "尚未定位";
+      let badgeTxt = "尚未定位 · 高德引擎就绪";
       let placeTitle = "点击下方按钮，获取你的实时位置";
-      let placeMeta = "自动判断你现在在哪、去下一站还要多久，并结合时间给出 3 人出行建议。";
+      let placeMeta = "高德实时路况算路 + 精确街道定位，点下方 5 个模拟场景也能提前看真实贴路路线。";
 
       if (liveLocStatus === "loading" && simMode === "live") {
         badgeDot = "sim";
-        badgeTxt = "正在获取 GPS 定位...";
-        placeTitle = "正在连接手机卫星定位";
+        badgeTxt = "正在获取高德高精度定位...";
+        placeTitle = "正在连接定位服务";
         placeMeta = "如浏览器弹窗询问位置权限，请点「允许」；微信里也支持直接授权。";
       } else if (pos) {
         const distCd = haversineKm(pos.lat, pos.lng, 30.6615, 104.0772);
@@ -2936,14 +3254,14 @@
             ? `就在「${nearest.short}」旁（${Math.round(nearestKm * 1000)}米）`
             : `靠近「${nearest.short}」（约 ${fmtDist(nearestKm)}）`;
           placeMeta = pos.isSim
-            ? `${pos.note} · ${nearest.area}`
-            : `${nearest.area} · 坐标 ${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}`;
+            ? `${pos.note}${geoAddr ? " · " + geoAddr : " · " + nearest.area}`
+            : `${geoAddr || nearest.area} · ${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}`;
         } else {
           const distHz = haversineKm(pos.lat, pos.lng, HANZHONG.lat, HANZHONG.lng);
           placeTitle = distHz < 45
-            ? `你目前在汉中附近（距成都约 ${Math.round(distCd * 1.3)} km）`
-            : `你目前不在成都市区（距宜必思直线 ${fmtDist(distCd)}）`;
-          placeMeta = "还没到成都？点下面任意「模拟场景」就能提前体验到达成都后的实时导航与建议~";
+            ? `你在汉中附近（${geoAddr || "距成都约 " + Math.round(distCd * 1.3) + " km"}）`
+            : (geoAddr ? `当前位于：${geoAddr}` : `你目前不在成都市区（距宜必思 ${fmtDist(distCd)}）`);
+          placeMeta = "已用高德实时路况计算高速耗时；点下面任意「模拟场景」也可提前体验成都市内贴路导航~";
         }
       } else if (liveLocStatus === "error") {
         badgeDot = "idle";
@@ -2979,28 +3297,41 @@
           requestLiveLocation(loc => {
             switchTab("map");
             setTimeout(() => {
-              if (leafletMap) leafletMap.flyTo(toMapCoords(loc.lat, loc.lng), 15, { duration: 0.5 });
+              if (amapMain) amapMain.setZoomAndCenter(15, toAMapLL(loc.lat, loc.lng), false);
             }, 150);
           });
         } else {
           switchTab("map");
           setTimeout(() => {
-            if (leafletMap) {
-              updateLeafletUserMarker();
-              leafletMap.flyTo(toMapCoords(curPos.lat, curPos.lng), 15, { duration: 0.5 });
+            if (amapMain) {
+              updateAMapMainUserMarker();
+              amapMain.setZoomAndCenter(15, toAMapLL(curPos.lat, curPos.lng), false);
             }
           }, 150);
         }
       });
 
-      // Next stop dashboard
+      // Next stop + real AMap routing lookup
       const { item: nextItem, idx: nextIdx, total: totalStops } = pickNextStop(pos);
       const nextPoi = getPoi(nextItem.poiId);
       const isReturn = nextPoi.id === "hanzhong";
       const refLat = pos ? pos.lat : 30.6615;
       const refLng = pos ? pos.lng : 104.0772;
       const nextKm = haversineKm(refLat, refLng, nextPoi.lat, nextPoi.lng);
-      const eta = estimateTravel(nextKm, isReturn);
+      const rKey = routeCacheKey(refLat, refLng, nextPoi.lat, nextPoi.lng, isReturn);
+      activeHereRouteKey = rKey;
+      const cachedRoute = routeCache[rKey];
+      const eta = mergeEtaWithReal(estimateTravel(nextKm, isReturn), cachedRoute, isReturn);
+
+      if (!cachedRoute && nextKm >= 0.06) {
+        fetchRealRoutes(refLat, refLng, nextPoi.lat, nextPoi.lng, isReturn, (rec, k) => {
+          if (k === activeHereRouteKey && activeTab === "here") {
+            renderHereView();
+          }
+        });
+      }
+
+      const activeDrawMode = isReturn ? "taxi" : (hereRouteMode === "auto" ? eta.best : hereRouteMode);
 
       let etaHtml = "";
       if (isReturn) {
@@ -3008,62 +3339,69 @@
         const slack = deadlineMin - eta.taxiMin;
         etaHtml = `
           <div class="eta-grid">
-            <div class="eta-box best">
-              <div class="eta-k">G5 自驾预计</div>
+            <div class="eta-box selected-route" data-rmode="taxi">
+              <div class="eta-k">G5 实时驾车</div>
               <div class="eta-v">${eta.altText}</div>
               <div class="eta-s">${eta.altSub}</div>
             </div>
-            <div class="eta-box">
-              <div class="eta-k">过路费估算</div>
-              <div class="eta-v">¥215</div>
-              <div class="eta-s">单程约460km</div>
+            <div class="eta-box" data-rmode="taxi">
+              <div class="eta-k">高速过路费</div>
+              <div class="eta-v">¥${eta.tolls || 215}</div>
+              <div class="eta-s">${eta.isReal ? "高德高速计费" : "单程约460km"}</div>
             </div>
-            <div class="eta-box ${slack < 45 ? "" : "best"}">
+            <div class="eta-box ${slack < 45 ? "" : "best"}" data-rmode="taxi">
               <div class="eta-k">19:30 余量</div>
               <div class="eta-v">${slack > 0 ? fmtMin(slack) : "紧张"}</div>
-              <div class="eta-s">${slack > 45 ? "时间宽裕" : "请尽快发车"}</div>
+              <div class="eta-s">${slack > 45 ? "含35分休整" : "请尽快发车"}</div>
             </div>
           </div>
         `;
       } else {
         etaHtml = `
           <div class="eta-grid">
-            <div class="eta-box ${eta.best === "walk" ? "best" : ""}">
+            <div class="eta-box ${activeDrawMode === "walk" ? "selected-route" : (eta.best === "walk" ? "best" : "")}" data-rmode="walk">
               <div class="eta-k">步行前往</div>
               <div class="eta-v">${fmtMin(eta.walkMin)}</div>
-              <div class="eta-s">${eta.best === "walk" ? "推荐步行" : fmtDist(eta.roadKm)}</div>
+              <div class="eta-s">${eta.realWalkDistKm != null ? fmtDist(eta.realWalkDistKm) : fmtDist(eta.roadKm)}${eta.best === "walk" ? " · 推荐" : ""}</div>
             </div>
-            <div class="eta-box ${eta.best === "taxi" ? "best" : ""}">
+            <div class="eta-box ${activeDrawMode === "taxi" ? "selected-route" : (eta.best === "taxi" ? "best" : "")}" data-rmode="taxi">
               <div class="eta-k">3人打车</div>
               <div class="eta-v">${fmtMin(eta.taxiMin)}</div>
               <div class="eta-s">约¥${eta.taxiFare} (AA ¥${Math.ceil(eta.taxiFare / 3)})</div>
             </div>
-            <div class="eta-box ${eta.best === "metro" ? "best" : ""}">
+            <div class="eta-box ${activeDrawMode === "metro" ? "selected-route" : (eta.best === "metro" ? "best" : "")}" data-rmode="metro">
               <div class="eta-k">地铁/公交</div>
               <div class="eta-v">${fmtMin(eta.metroMin)}</div>
-              <div class="eta-s">${eta.best === "metro" ? "不堵车推荐" : "含步行换乘"}</div>
+              <div class="eta-s">${eta.transitSummary ? eta.transitSummary : (eta.best === "metro" ? "不堵车推荐" : "点击看方案")}</div>
             </div>
           </div>
         `;
       }
 
+      const distHeaderStr = eta.realDriveDistKm != null
+        ? `高德实测路程 <strong>${fmtDist(activeDrawMode === "walk" && eta.realWalkDistKm != null ? eta.realWalkDistKm : eta.realDriveDistKm)}</strong>`
+        : `${pos ? "距你当前位置" : "距宜必思参考"}直线 <strong>${fmtDist(nextKm)}</strong>`;
+
       const nextCard = document.getElementById("here-next-card");
       nextCard.innerHTML = `
         <div class="card card-pad">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-            <span class="pill ok">下一站 (${nextIdx + 1}/${totalStops}) · ${nextItem.timeStr}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="pill ok">下一站 (${nextIdx + 1}/${totalStops}) · ${nextItem.timeStr}</span>
+              <span class="route-src-badge ${eta.isReal ? "live" : "est"}">${eta.isReal ? "高德实时路况" : (cachedRoute && cachedRoute.loading ? "高德算路中..." : "公式估算")}</span>
+            </div>
             <button class="btn-mini" id="btn-skip-next" style="min-height:28px;padding:4px 8px;font-size:11.5px;">换下一站 →</button>
           </div>
           <div style="font-size:17px;font-weight:800;color:var(--slate-900);line-height:1.3;">${nextItem.label}</div>
           <div style="font-size:12.5px;color:var(--slate-500);margin-top:3px;">
-            ${pos ? "距你当前位置" : "距宜必思参考"}直线 <strong>${fmtDist(nextKm)}</strong> · ${nextPoi.area}
+            ${distHeaderStr} · ${nextPoi.area}
           </div>
           ${etaHtml}
           <div class="p-actions">
-            <a class="btn-mini primary" href="${amapNavUrl(nextPoi.lng, nextPoi.lat, nextPoi.name, isReturn ? "car" : (eta.best === "walk" ? "walk" : "car"))}" target="_blank" rel="noopener">高德导航去下一站 ↗</a>
+            <a class="btn-mini primary" href="${amapNavUrl(nextPoi.lng, nextPoi.lat, nextPoi.name, isReturn ? "car" : (activeDrawMode === "walk" ? "walk" : (activeDrawMode === "metro" ? "bus" : "car")))}" target="_blank" rel="noopener">高德导航去下一站 ↗</a>
             ${isReturn
               ? `<button class="btn-mini" data-copy="陕西省汉中市">复制汉中终点</button>`
-              : `<button class="btn-mini" id="btn-next-onmap">地图看连线</button>`
+              : `<button class="btn-mini" id="btn-next-onmap">大图看路线</button>`
             }
           </div>
         </div>
@@ -3072,7 +3410,14 @@
       bindCopyButtons(nextCard);
       document.getElementById("btn-skip-next").addEventListener("click", () => {
         manualNextOffset += 1;
+        hereRouteMode = "auto";
         renderHereView();
+      });
+      nextCard.querySelectorAll("[data-rmode]").forEach(box => {
+        box.addEventListener("click", () => {
+          hereRouteMode = box.dataset.rmode;
+          renderHereView();
+        });
       });
       const mapBtn = document.getElementById("btn-next-onmap");
       if (mapBtn) mapBtn.addEventListener("click", () => jumpToPoiOnMap(nextPoi.id));
@@ -3120,134 +3465,187 @@
         btn.addEventListener("click", () => jumpToPoiOnMap(btn.dataset.jumpPoi));
       });
 
-      // Sync embedded live mini-map on "我在这里" tab
-      renderHereMiniMap(pos, nextPoi, nextKm, isReturn);
+      // Sync embedded AMap mini-map on "我在这里" tab
+      renderHereMiniMap(pos, nextPoi, nextKm, isReturn, cachedRoute, activeDrawMode, eta);
     }
 
     function initHereMiniMap() {
-      if (hereMap || typeof L === "undefined") return;
-      hereMap = L.map("here-mini-map", {
-        center: toMapCoords(30.6585, 104.0785),
+      if (hereAMap || typeof AMap === "undefined") return;
+      hereAMap = new AMap.Map("here-mini-map", {
+        center: toAMapLL(30.6585, 104.0785),
         zoom: 14,
-        zoomControl: false,
-        attributionControl: false,
-        tap: true
+        viewMode: "2D",
+        mapStyle: amapStyleMode === "whitesmoke" ? "amap://styles/whitesmoke" : "amap://styles/normal",
+        resizeEnable: true
       });
-      hereTileLayer = createTileLayer().addTo(hereMap);
-      hereLayerGroup = L.layerGroup().addTo(hereMap);
+      hereAMapTraffic = new AMap.TileLayer.Traffic({ zIndex: 10, autoRefresh: true, interval: 180 });
+      hereAMapTraffic.setMap(hereAMap);
+      if (!hereAMapTrafficOn) hereAMapTraffic.hide();
     }
 
-    function fitHereMiniMap(pos, nextPoi) {
-      if (!hereMap) return;
-      const oLat = pos ? pos.lat : 30.6615;
-      const oLng = pos ? pos.lng : 104.0772;
-      const origLL = toMapCoords(oLat, oLng);
-      const nextLL = toMapCoords(nextPoi.lat, nextPoi.lng);
-      const km = haversineKm(oLat, oLng, nextPoi.lat, nextPoi.lng);
+    function fitHereMiniMap(focusOverlays, origLL, km) {
+      if (!hereAMap) return;
       if (km < 0.08) {
-        hereMap.setView(origLL, 16, { animate: true });
-      } else {
-        const b = L.latLngBounds([origLL, nextLL]);
-        hereMap.fitBounds(b, { padding: [42, 42], maxZoom: 16, animate: true });
+        hereAMap.setZoomAndCenter(16, origLL, false);
+      } else if (focusOverlays && focusOverlays.length) {
+        hereAMap.setFitView(focusOverlays, false, [48, 34, 36, 72], 16);
       }
     }
 
-    function renderHereMiniMap(pos, nextPoi, nextKm, isReturn) {
+    function pickRealPathForMode(realRec, mode) {
+      if (!realRec || !realRec.ready) return { path: null, style: "est" };
+      if (mode === "walk" && realRec.walk && realRec.walk.path && realRec.walk.path.length > 1) {
+        return { path: realRec.walk.path, style: "walk" };
+      }
+      if (mode === "metro" && realRec.transit && realRec.transit.path && realRec.transit.path.length > 1) {
+        return { path: realRec.transit.path, style: "metro" };
+      }
+      if (realRec.drive && realRec.drive.path && realRec.drive.path.length > 1) {
+        return { path: realRec.drive.path, style: "taxi" };
+      }
+      if (realRec.walk && realRec.walk.path && realRec.walk.path.length > 1) {
+        return { path: realRec.walk.path, style: "walk" };
+      }
+      return { path: null, style: "est" };
+    }
+
+    function renderHereMiniMap(pos, nextPoi, nextKm, isReturn, realRec, drawMode, eta) {
       const pill = document.getElementById("here-map-pill");
       const legend = document.getElementById("here-map-legend");
       const distEl = document.getElementById("here-map-dist");
       const nextName = nextPoi.short || (isReturn ? "汉中终点" : nextPoi.name);
+      const picked = pickRealPathForMode(realRec, drawMode);
+      const modeNameMap = { walk: "步行路线", taxi: isReturn ? "G5高速路线" : "驾车路线", metro: "地铁公交路线", est: "直连参考" };
 
       if (pos) {
         pill.textContent = (pos.isSim ? "模拟位置" : "我在这里") + " → " + nextName;
-        legend.textContent = "蓝点=我 · 黑框=下一站 · 虚线=直连方向";
       } else {
         pill.textContent = "未定位 · 暂以宜必思 → " + nextName;
-        legend.textContent = "点上方按钮定位后，蓝点会自动同步到这张小地图";
       }
-      distEl.textContent = "直线 " + fmtDist(nextKm);
+
+      if (picked.path) {
+        legend.textContent = `高德真实${modeNameMap[picked.style]} · 点下方卡片可切换方式`;
+      } else {
+        legend.textContent = pos ? "蓝点=我 · 黑框=下一站 · 正在同步高德路线" : "点上方按钮定位后，实时路线自动同步到这里";
+      }
+
+      const distVal = picked.style === "walk" && eta.realWalkDistKm != null
+        ? "实测 " + fmtDist(eta.realWalkDistKm)
+        : (eta.realDriveDistKm != null ? "实测 " + fmtDist(eta.realDriveDistKm) : "直线 " + fmtDist(nextKm));
+      distEl.textContent = distVal;
 
       if (activeTab !== "here") return;
 
-      ensureLeafletLoaded(() => {
+      ensureAMapLoaded(() => {
         initHereMiniMap();
-        if (!hereMap || !hereLayerGroup) return;
+        if (!hereAMap) return;
 
-        hereLayerGroup.clearLayers();
+        if (hereAMapOverlays.length) {
+          hereAMap.remove(hereAMapOverlays);
+          hereAMapOverlays = [];
+        }
+        if (hereAMapRouteOverlay) {
+          hereAMap.remove(hereAMapRouteOverlay);
+          hereAMapRouteOverlay = null;
+        }
+
         const oLat = pos ? pos.lat : 30.6615;
         const oLng = pos ? pos.lng : 104.0772;
-        const origLL = toMapCoords(oLat, oLng);
-        const nextLL = toMapCoords(nextPoi.lat, nextPoi.lng);
+        const origLL = toAMapLL(oLat, oLng);
+        const nextLL = toAMapLL(nextPoi.lat, nextPoi.lng);
         const inChengdu = haversineKm(oLat, oLng, 30.6615, 104.0772) < 60 && !isReturn;
+        const focusOverlays = [];
 
         // Subtle surrounding Chengdu POI dots for spatial context
         if (inChengdu) {
           POIS.forEach(p => {
             if (p.id === nextPoi.id) return;
             if (!pos && p.id === "ibis") return;
-            const miniIcon = L.divIcon({
-              className: "",
-              iconSize: [18, 18],
-              iconAnchor: [9, 9],
-              html: `<div class="here-mini-dot" style="background:${p.color};">${p.num}</div>`
+            const m = new AMap.Marker({
+              position: toAMapLL(p.lat, p.lng),
+              anchor: "center",
+              zIndex: 60,
+              title: p.short,
+              content: `<div class="here-mini-dot" style="background:${p.color};">${p.num}</div>`
             });
-            const m = L.marker(toMapCoords(p.lat, p.lng), { icon: miniIcon, zIndexOffset: 50 }).addTo(hereLayerGroup);
-            m.bindTooltip(p.short, { direction: "top", offset: [0, -8] });
             m.on("click", () => jumpToPoiOnMap(p.id));
+            hereAMap.add(m);
+            hereAMapOverlays.push(m);
           });
         }
 
         // Next stop prominent pin
-        const nextPinIcon = L.divIcon({
-          className: "",
-          iconSize: [86, 46],
-          iconAnchor: [43, 14],
-          html: `
+        const nextMarker = new AMap.Marker({
+          position: nextLL,
+          anchor: "top-center",
+          offset: new AMap.Pixel(0, -14),
+          zIndex: 220,
+          content: `
             <div class="cd-pin selected">
               <div class="cd-pin-dot" style="background:${nextPoi.color || "#0F766E"};">${nextPoi.num || "终"}</div>
               <div class="cd-pin-lbl">下一站 · ${nextName}</div>
             </div>
           `
         });
-        L.marker(nextLL, { icon: nextPinIcon, zIndexOffset: 500 }).addTo(hereLayerGroup);
+        hereAMap.add(nextMarker);
+        hereAMapOverlays.push(nextMarker);
+        focusOverlays.push(nextMarker);
 
         // Origin marker (User GPS / Sim or Ibis reference)
+        let origMarker;
         if (pos) {
-          const um = L.marker(origLL, { icon: buildUserGpsIcon(), zIndexOffset: 900 }).addTo(hereLayerGroup);
-          um.bindTooltip(pos.isSim ? "我在模拟位置" : "我在这里", { direction: "top", offset: [0, -14] });
+          origMarker = new AMap.Marker({
+            position: origLL,
+            anchor: "center",
+            zIndex: 300,
+            title: pos.isSim ? "我在模拟位置" : "我在这里",
+            content: buildUserGpsHtml()
+          });
         } else {
           const ibis = POIS[0];
-          const ibisIcon = L.divIcon({
-            className: "",
-            iconSize: [78, 46],
-            iconAnchor: [39, 14],
-            html: `
+          origMarker = new AMap.Marker({
+            position: origLL,
+            anchor: "top-center",
+            offset: new AMap.Pixel(0, -14),
+            zIndex: 200,
+            content: `
               <div class="cd-pin">
                 <div class="cd-pin-dot" style="background:${ibis.color};">${ibis.num}</div>
                 <div class="cd-pin-lbl">${ibis.short}</div>
               </div>
             `
           });
-          L.marker(origLL, { icon: ibisIcon, zIndexOffset: 400 }).addTo(hereLayerGroup);
         }
+        hereAMap.add(origMarker);
+        hereAMapOverlays.push(origMarker);
+        focusOverlays.push(origMarker);
 
-        // Dashed connector line
-        if (haversineKm(oLat, oLng, nextPoi.lat, nextPoi.lng) > 0.08) {
-          L.polyline([origLL, nextLL], {
-            color: pos ? "#2563EB" : "#0F766E",
-            weight: 3,
-            opacity: 0.86,
-            dashArray: "6 6"
-          }).addTo(hereLayerGroup);
+        // Real street-snapped AMap polyline (or dashed fallback while loading)
+        if (nextKm > 0.08) {
+          const lineColors = { walk: "#0F766E", taxi: "#2563EB", metro: "#7C3AED", est: pos ? "#2563EB" : "#0F766E" };
+          const hasReal = !!(picked.path && picked.path.length > 1);
+          hereAMapRouteOverlay = new AMap.Polyline({
+            path: hasReal ? picked.path : [origLL, nextLL],
+            strokeColor: lineColors[picked.style],
+            strokeWeight: hasReal ? 5.5 : 3,
+            strokeOpacity: hasReal ? 0.92 : 0.8,
+            strokeStyle: hasReal && picked.style !== "walk" ? "solid" : "dashed",
+            lineJoin: "round",
+            lineCap: "round",
+            showDir: hasReal && picked.style !== "walk",
+            zIndex: 100
+          });
+          hereAMap.add(hereAMapRouteOverlay);
+          focusOverlays.push(hereAMapRouteOverlay);
         }
 
         setTimeout(() => {
-          if (!hereMap) return;
-          hereMap.invalidateSize();
-          fitHereMiniMap(pos, nextPoi);
+          if (!hereAMap) return;
+          hereAMap.resize();
+          fitHereMiniMap(focusOverlays, origLL, nextKm);
         }, 60);
       }, () => {
-        pill.textContent = "离线模式 · 暂无法加载在线地图底图";
+        pill.textContent = "离线模式 · 暂无法加载高德地图";
         legend.textContent = "可点底部「地图」→「手绘小人简图」离线查看";
       });
     }
@@ -3258,20 +3656,24 @@
         requestLiveLocation();
         return;
       }
-      if (hereMap) {
-        hereMap.invalidateSize();
-        hereMap.flyTo(toMapCoords(pos.lat, pos.lng), 16, { duration: 0.5 });
+      if (hereAMap) {
+        hereAMap.resize();
+        hereAMap.setZoomAndCenter(16, toAMapLL(pos.lat, pos.lng), false);
       }
     });
 
-    document.getElementById("btn-hmap-fit").addEventListener("click", () => {
-      const pos = getActivePosition();
-      const { item } = pickNextStop(pos);
-      const nextPoi = getPoi(item.poiId);
-      if (hereMap) {
-        hereMap.invalidateSize();
-        fitHereMiniMap(pos, nextPoi);
+    document.getElementById("btn-hmap-traffic").addEventListener("click", function () {
+      hereAMapTrafficOn = !hereAMapTrafficOn;
+      this.classList.toggle("active", hereAMapTrafficOn);
+      if (hereAMapTraffic) {
+        if (hereAMapTrafficOn) hereAMapTraffic.show();
+        else hereAMapTraffic.hide();
       }
+      showToast(hereAMapTrafficOn ? "小地图已开启实时路况" : "小地图已关闭实时路况");
+    });
+
+    document.getElementById("btn-hmap-fit").addEventListener("click", () => {
+      renderHereView();
     });
 
     document.getElementById("btn-hmap-full").addEventListener("click", () => {
@@ -3288,19 +3690,20 @@
       btn.addEventListener("click", () => {
         const s = btn.dataset.sim;
         manualNextOffset = 0;
+        hereRouteMode = "auto";
         if (s === "live") {
           simMode = "live";
           updateSimChipsUI();
           if (!liveLoc) requestLiveLocation();
           else {
             renderHereView();
-            if (leafletMap) updateLeafletUserMarker();
+            if (amapMain) updateAMapMainUserMarker();
           }
         } else {
           simMode = s;
           updateSimChipsUI();
           renderHereView();
-          if (leafletMap) updateLeafletUserMarker();
+          if (amapMain) updateAMapMainUserMarker();
           showToast("已切换至" + SIM_SCENES[s].name);
         }
       });
