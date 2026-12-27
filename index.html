@@ -732,6 +732,71 @@
     }
     .here-cta:active { opacity: 0.88; }
 
+    /* Embedded Live Mini-Map inside "我在这里" Tab */
+    .here-map-card {
+      background: var(--surface);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .here-map-wrap {
+      position: relative;
+      width: 100%;
+      height: 225px;
+      background: #EEF2F6;
+    }
+    #here-mini-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .here-map-pill {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+      max-width: calc(100% - 88px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .here-map-bar {
+      padding: 8px 12px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--slate-600);
+    }
+    .here-mini-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      opacity: 0.8;
+    }
+
     .eta-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1140,9 +1205,25 @@
       </div>
     </section>
 
-    <!-- TAB 3: 我在这里（实时定位 + 下一站耗时 + 智能旅游建议） -->
+    <!-- TAB 3: 我在这里（实时定位 + 联动小地图 + 下一站耗时 + 智能旅游建议） -->
     <section class="view" id="view-here">
       <div class="here-hero" id="here-hero"></div>
+
+      <div class="here-map-card" id="here-map-card">
+        <div class="here-map-wrap">
+          <div id="here-mini-map"></div>
+          <div class="here-map-pill" id="here-map-pill">实时联动小地图 · 加载中...</div>
+          <div class="lmap-tools">
+            <button class="lmap-fab" id="btn-hmap-me">看我</button>
+            <button class="lmap-fab" id="btn-hmap-fit">连线</button>
+            <button class="lmap-fab" id="btn-hmap-full">大图 ↗</button>
+          </div>
+        </div>
+        <div class="here-map-bar">
+          <span id="here-map-legend">蓝点=我 · 虚线=前往下一站</span>
+          <span id="here-map-dist" style="font-weight:700;color:var(--teal-700);">--</span>
+        </div>
+      </div>
 
       <div class="sec-kicker">
         <span>出发前也可点下面场景，提前模拟体验</span>
@@ -2153,6 +2234,11 @@
     let leafletFocusLine = null;
     let leafletUserMarker = null;
 
+    // Embedded mini-map state on "我在这里" tab
+    let hereMap = null;
+    let hereTileLayer = null;
+    let hereLayerGroup = null;
+
     // SVG map state
     let mapKey = "core";
     let selectedMapId = "m1";
@@ -2188,11 +2274,17 @@
 
       if (tab === "map") {
         if (mapEngine === "real") {
-          ensureLeafletReady(() => {
+          ensureLeafletLoaded(() => {
+            initLeafletMap();
             setTimeout(() => {
               if (leafletMap) leafletMap.invalidateSize();
               renderRealMapLayers(false);
             }, 60);
+          }, () => {
+            const statusEl = document.getElementById("lmap-status");
+            statusEl.style.display = "block";
+            statusEl.textContent = "当前网络无法加载在线地图组件，已为你自动切换至离线手绘小人简图~";
+            switchMapEngine("svg");
           });
         } else {
           renderSvgMap();
@@ -2295,17 +2387,29 @@
        REAL EMBEDDED LEAFLET MAP (AMAP TILES + FALLBACK CDN)
        ============================================================ */
     let leafletLoading = false;
-    function ensureLeafletReady(cb) {
+    let leafletLoadFailed = false;
+    const leafletReadyQueue = [];
+    const leafletFailQueue = [];
+
+    function ensureLeafletLoaded(onReady, onFail) {
       if (typeof L !== "undefined") {
-        initLeafletMap();
-        if (cb) cb();
+        if (onReady) onReady();
         return;
       }
+      if (leafletLoadFailed) {
+        if (onFail) onFail();
+        return;
+      }
+      if (onReady) leafletReadyQueue.push(onReady);
+      if (onFail) leafletFailQueue.push(onFail);
       if (leafletLoading) return;
       leafletLoading = true;
+
       const statusEl = document.getElementById("lmap-status");
-      statusEl.style.display = "block";
-      statusEl.textContent = "正在尝试备用地图源加载真实地图...";
+      if (statusEl) {
+        statusEl.style.display = "block";
+        statusEl.textContent = "正在尝试备用地图源加载真实地图...";
+      }
 
       const css2 = document.createElement("link");
       css2.rel = "stylesheet";
@@ -2316,14 +2420,21 @@
       s2.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
       s2.onload = () => {
         leafletLoading = false;
-        statusEl.style.display = "none";
-        initLeafletMap();
-        if (cb) cb();
+        if (statusEl) statusEl.style.display = "none";
+        while (leafletReadyQueue.length) {
+          const fn = leafletReadyQueue.shift();
+          try { fn(); } catch (_) {}
+        }
+        leafletFailQueue.length = 0;
       };
       s2.onerror = () => {
         leafletLoading = false;
-        statusEl.textContent = "当前网络无法加载在线地图组件，已为你自动切换至离线手绘小人简图~";
-        switchMapEngine("svg");
+        leafletLoadFailed = true;
+        while (leafletFailQueue.length) {
+          const fn = leafletFailQueue.shift();
+          try { fn(); } catch (_) {}
+        }
+        leafletReadyQueue.length = 0;
       };
       document.head.appendChild(s2);
     }
@@ -2333,22 +2444,50 @@
       return [gcjLat, gcjLng];
     }
 
-    function applyTileLayer() {
-      if (!leafletMap) return;
-      if (leafletTileLayer) leafletMap.removeLayer(leafletTileLayer);
+    function createTileLayer() {
       if (lmapTileMode === "amap") {
-        leafletTileLayer = L.tileLayer(
+        return L.tileLayer(
           "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
-          { subdomains: ["1", "2", "3", "4"], maxZoom: 18, minZoom: 10, attribution: "高德地图" }
-        ).addTo(leafletMap);
-        document.getElementById("btn-lmap-tile").textContent = "高德底图";
-      } else {
-        leafletTileLayer = L.tileLayer(
-          "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-          { subdomains: "abcd", maxZoom: 18, minZoom: 10, attribution: "CARTO / OSM" }
-        ).addTo(leafletMap);
-        document.getElementById("btn-lmap-tile").textContent = "简约底图";
+          { subdomains: ["1", "2", "3", "4"], maxZoom: 18, minZoom: 5, attribution: "高德地图" }
+        );
       }
+      return L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        { subdomains: "abcd", maxZoom: 18, minZoom: 5, attribution: "CARTO / OSM" }
+      );
+    }
+
+    function applyTileLayer() {
+      if (leafletMap) {
+        if (leafletTileLayer) leafletMap.removeLayer(leafletTileLayer);
+        leafletTileLayer = createTileLayer().addTo(leafletMap);
+      }
+      if (hereMap) {
+        if (hereTileLayer) hereMap.removeLayer(hereTileLayer);
+        hereTileLayer = createTileLayer().addTo(hereMap);
+      }
+      document.getElementById("btn-lmap-tile").textContent = lmapTileMode === "amap" ? "高德底图" : "简约底图";
+    }
+
+    function buildUserGpsIcon() {
+      return L.divIcon({
+        className: "",
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        html: `
+          <div class="user-gps-pin">
+            <div class="user-gps-pulse"></div>
+            <div class="user-gps-core">
+              <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="8.5" r="4.8" fill="#FFF7ED" stroke="#1E293B" stroke-width="1.5"/>
+                <path d="M7.5 8 Q12 3 16.5 8" fill="#1E293B"/>
+                <rect x="8" y="13" width="8" height="3.2" rx="1.6" fill="#E11D48"/>
+                <path d="M8.5 16.2 Q12 15.2 15.5 16.2 L16.2 21 H7.8 Z" fill="#0F766E"/>
+              </svg>
+            </div>
+          </div>
+        `
+      });
     }
 
     function initLeafletMap() {
@@ -2378,25 +2517,7 @@
       const pos = getActivePosition();
       if (!pos) return;
       const coords = toMapCoords(pos.lat, pos.lng);
-      const userIcon = L.divIcon({
-        className: "",
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-        html: `
-          <div class="user-gps-pin">
-            <div class="user-gps-pulse"></div>
-            <div class="user-gps-core">
-              <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="12" cy="8.5" r="4.8" fill="#FFF7ED" stroke="#1E293B" stroke-width="1.5"/>
-                <path d="M7.5 8 Q12 3 16.5 8" fill="#1E293B"/>
-                <rect x="8" y="13" width="8" height="3.2" rx="1.6" fill="#E11D48"/>
-                <path d="M8.5 16.2 Q12 15.2 15.5 16.2 L16.2 21 H7.8 Z" fill="#0F766E"/>
-              </svg>
-            </div>
-          </div>
-        `
-      });
-      leafletUserMarker = L.marker(coords, { icon: userIcon, zIndexOffset: 900 }).addTo(leafletMap);
+      leafletUserMarker = L.marker(coords, { icon: buildUserGpsIcon(), zIndexOffset: 900 }).addTo(leafletMap);
       leafletUserMarker.bindTooltip(pos.isSim ? "我在模拟位置" : "我在这里", { direction: "top", offset: [0, -14] });
     }
 
@@ -2548,11 +2669,17 @@
       document.getElementById("map-real-panel").style.display = eng === "real" ? "block" : "none";
       document.getElementById("map-svg-panel").style.display = eng === "svg" ? "block" : "none";
       if (eng === "real") {
-        ensureLeafletReady(() => {
+        ensureLeafletLoaded(() => {
+          initLeafletMap();
           setTimeout(() => {
             if (leafletMap) leafletMap.invalidateSize();
             renderRealMapLayers(true);
           }, 60);
+        }, () => {
+          const statusEl = document.getElementById("lmap-status");
+          statusEl.style.display = "block";
+          statusEl.textContent = "当前网络无法加载在线地图组件，已为你自动切换至离线手绘小人简图~";
+          switchMapEngine("svg");
         });
       } else {
         renderSvgMap();
@@ -2840,8 +2967,8 @@
         <div class="here-place">${placeTitle}</div>
         <div class="here-meta">${placeMeta}</div>
         <div class="here-btn-row">
-          <button class="here-cta" id="btn-here-locate">${liveLocStatus === "loading" ? "定位中..." : "获取当前实时定位"}</button>
-          <button class="here-cta ghost" id="btn-here-onmap">在地图上看我</button>
+          <button class="here-cta" id="btn-here-locate">${liveLocStatus === "loading" ? "定位中..." : (liveLoc && simMode === "live" ? "刷新当前实时定位" : "获取当前实时定位")}</button>
+          <button class="here-cta ghost" id="btn-here-onmap">打开全屏大地图</button>
         </div>
       `;
 
@@ -2992,7 +3119,170 @@
       nearEl.querySelectorAll("[data-jump-poi]").forEach(btn => {
         btn.addEventListener("click", () => jumpToPoiOnMap(btn.dataset.jumpPoi));
       });
+
+      // Sync embedded live mini-map on "我在这里" tab
+      renderHereMiniMap(pos, nextPoi, nextKm, isReturn);
     }
+
+    function initHereMiniMap() {
+      if (hereMap || typeof L === "undefined") return;
+      hereMap = L.map("here-mini-map", {
+        center: toMapCoords(30.6585, 104.0785),
+        zoom: 14,
+        zoomControl: false,
+        attributionControl: false,
+        tap: true
+      });
+      hereTileLayer = createTileLayer().addTo(hereMap);
+      hereLayerGroup = L.layerGroup().addTo(hereMap);
+    }
+
+    function fitHereMiniMap(pos, nextPoi) {
+      if (!hereMap) return;
+      const oLat = pos ? pos.lat : 30.6615;
+      const oLng = pos ? pos.lng : 104.0772;
+      const origLL = toMapCoords(oLat, oLng);
+      const nextLL = toMapCoords(nextPoi.lat, nextPoi.lng);
+      const km = haversineKm(oLat, oLng, nextPoi.lat, nextPoi.lng);
+      if (km < 0.08) {
+        hereMap.setView(origLL, 16, { animate: true });
+      } else {
+        const b = L.latLngBounds([origLL, nextLL]);
+        hereMap.fitBounds(b, { padding: [42, 42], maxZoom: 16, animate: true });
+      }
+    }
+
+    function renderHereMiniMap(pos, nextPoi, nextKm, isReturn) {
+      const pill = document.getElementById("here-map-pill");
+      const legend = document.getElementById("here-map-legend");
+      const distEl = document.getElementById("here-map-dist");
+      const nextName = nextPoi.short || (isReturn ? "汉中终点" : nextPoi.name);
+
+      if (pos) {
+        pill.textContent = (pos.isSim ? "模拟位置" : "我在这里") + " → " + nextName;
+        legend.textContent = "蓝点=我 · 黑框=下一站 · 虚线=直连方向";
+      } else {
+        pill.textContent = "未定位 · 暂以宜必思 → " + nextName;
+        legend.textContent = "点上方按钮定位后，蓝点会自动同步到这张小地图";
+      }
+      distEl.textContent = "直线 " + fmtDist(nextKm);
+
+      if (activeTab !== "here") return;
+
+      ensureLeafletLoaded(() => {
+        initHereMiniMap();
+        if (!hereMap || !hereLayerGroup) return;
+
+        hereLayerGroup.clearLayers();
+        const oLat = pos ? pos.lat : 30.6615;
+        const oLng = pos ? pos.lng : 104.0772;
+        const origLL = toMapCoords(oLat, oLng);
+        const nextLL = toMapCoords(nextPoi.lat, nextPoi.lng);
+        const inChengdu = haversineKm(oLat, oLng, 30.6615, 104.0772) < 60 && !isReturn;
+
+        // Subtle surrounding Chengdu POI dots for spatial context
+        if (inChengdu) {
+          POIS.forEach(p => {
+            if (p.id === nextPoi.id) return;
+            if (!pos && p.id === "ibis") return;
+            const miniIcon = L.divIcon({
+              className: "",
+              iconSize: [18, 18],
+              iconAnchor: [9, 9],
+              html: `<div class="here-mini-dot" style="background:${p.color};">${p.num}</div>`
+            });
+            const m = L.marker(toMapCoords(p.lat, p.lng), { icon: miniIcon, zIndexOffset: 50 }).addTo(hereLayerGroup);
+            m.bindTooltip(p.short, { direction: "top", offset: [0, -8] });
+            m.on("click", () => jumpToPoiOnMap(p.id));
+          });
+        }
+
+        // Next stop prominent pin
+        const nextPinIcon = L.divIcon({
+          className: "",
+          iconSize: [86, 46],
+          iconAnchor: [43, 14],
+          html: `
+            <div class="cd-pin selected">
+              <div class="cd-pin-dot" style="background:${nextPoi.color || "#0F766E"};">${nextPoi.num || "终"}</div>
+              <div class="cd-pin-lbl">下一站 · ${nextName}</div>
+            </div>
+          `
+        });
+        L.marker(nextLL, { icon: nextPinIcon, zIndexOffset: 500 }).addTo(hereLayerGroup);
+
+        // Origin marker (User GPS / Sim or Ibis reference)
+        if (pos) {
+          const um = L.marker(origLL, { icon: buildUserGpsIcon(), zIndexOffset: 900 }).addTo(hereLayerGroup);
+          um.bindTooltip(pos.isSim ? "我在模拟位置" : "我在这里", { direction: "top", offset: [0, -14] });
+        } else {
+          const ibis = POIS[0];
+          const ibisIcon = L.divIcon({
+            className: "",
+            iconSize: [78, 46],
+            iconAnchor: [39, 14],
+            html: `
+              <div class="cd-pin">
+                <div class="cd-pin-dot" style="background:${ibis.color};">${ibis.num}</div>
+                <div class="cd-pin-lbl">${ibis.short}</div>
+              </div>
+            `
+          });
+          L.marker(origLL, { icon: ibisIcon, zIndexOffset: 400 }).addTo(hereLayerGroup);
+        }
+
+        // Dashed connector line
+        if (haversineKm(oLat, oLng, nextPoi.lat, nextPoi.lng) > 0.08) {
+          L.polyline([origLL, nextLL], {
+            color: pos ? "#2563EB" : "#0F766E",
+            weight: 3,
+            opacity: 0.86,
+            dashArray: "6 6"
+          }).addTo(hereLayerGroup);
+        }
+
+        setTimeout(() => {
+          if (!hereMap) return;
+          hereMap.invalidateSize();
+          fitHereMiniMap(pos, nextPoi);
+        }, 60);
+      }, () => {
+        pill.textContent = "离线模式 · 暂无法加载在线地图底图";
+        legend.textContent = "可点底部「地图」→「手绘小人简图」离线查看";
+      });
+    }
+
+    document.getElementById("btn-hmap-me").addEventListener("click", () => {
+      const pos = getActivePosition();
+      if (!pos) {
+        requestLiveLocation();
+        return;
+      }
+      if (hereMap) {
+        hereMap.invalidateSize();
+        hereMap.flyTo(toMapCoords(pos.lat, pos.lng), 16, { duration: 0.5 });
+      }
+    });
+
+    document.getElementById("btn-hmap-fit").addEventListener("click", () => {
+      const pos = getActivePosition();
+      const { item } = pickNextStop(pos);
+      const nextPoi = getPoi(item.poiId);
+      if (hereMap) {
+        hereMap.invalidateSize();
+        fitHereMiniMap(pos, nextPoi);
+      }
+    });
+
+    document.getElementById("btn-hmap-full").addEventListener("click", () => {
+      const pos = getActivePosition();
+      const { item } = pickNextStop(pos);
+      if (item.poiId === "hanzhong") {
+        switchTab("map");
+      } else {
+        jumpToPoiOnMap(item.poiId);
+      }
+    });
 
     document.querySelectorAll("#sim-chips .chip-btn").forEach(btn => {
       btn.addEventListener("click", () => {
