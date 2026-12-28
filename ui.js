@@ -311,8 +311,9 @@ function updateSimChipsUI(){document.querySelectorAll("#sim-chips .chip-btn").fo
 2. 四川科技馆仅门口拍照打卡，无需抢票！
 
 行程安排（方案A·Day3自然醒）：
-• Day1 (1/1)：12:00汉中出发 → 18:30抵宜必思停车不动 → 19:30五里关/蜀九香火锅 → 21:30太古里Ralph's Bar + 镗钯街Bar Pi
-• Day2 (1/2)：07:45打车去熊猫基地(西门+观光车) → 12:00马旺子川菜+红星路高记蛋烘糕 → 14:00科技馆门口拍照打卡 → 14:35步行10分去人民公园鹤鸣茶社喝盖碗茶+采耳 → 16:40顺路文庙西街贺记蛋烘糕 → 回房歇脚 → 18:30步行去IFS烤匠麻辣烤鱼(16:30提前取号)+闪送乔一乔兔头 → 21:00夜鹃+博舍井酒吧/Wizar（首棒司机23点前停杯）
+• Day1 (1/1)：12:00汉中出发 → 18:30抵宜必思停车不动 → 19:30五里关/蜀九香火锅 → 21:30太古里Ralph's Bar+Bar Pi（仅现场，等超30分切Plan B：尼依格罗The Bar/Sage）
+• Day2 (1/2)：07:45打车去熊猫基地(西门+观光车) → 12:00马旺子川菜+红星路高记蛋烘糕 → 14:00科技馆门口拍照打卡 → 14:35步行10分去人民公园鹤鸣茶社喝盖碗茶+采耳 → 16:40顺路文庙西街贺记蛋烘糕 → 回房歇脚 → 18:30步行去IFS烤匠麻辣烤鱼(16:30提前取号)+闪送乔一乔兔头 → 21:00青莲上街夜鹃（仅现场，等超30分切Plan B：博舍井酒吧/尼依格罗/Sage；首棒司机23点前停杯）
+• 酒吧Plan B预订电话：博舍井酒吧 028-6297-4192 ｜ 尼依格罗The Bar 028-8220-8888 ｜ Sage(清安街) 028-8626-9810
 • Day3 (1/3·19:30前抵汉中)：09:00整理退房 → 09:45楼下华兴街吃面买咖啡 → 11:15–11:30准时发车(最晚不超12:00) → 18:00–18:45稳到汉中
 
 不含已订房费，3人吃喝+喝茶采耳+酒+油费过路费预计 AA ¥1,370/人`;function bindCopyButtons(scope){scope.querySelectorAll("[data-copy]").forEach(btn=>{btn.addEventListener("click",()=>copyText(btn.dataset.copy,"地址已复制，直接粘贴到高德即可"))})}bindCopyButtons(document),document.getElementById("btn-share-wechat").addEventListener("click",()=>copyText(WECHAT_TEXT,"极简文字攻略（含网址）已复制！")),document.getElementById("btn-share-wechat-2").addEventListener("click",()=>copyText(WECHAT_TEXT,"极简文字攻略（含网址）已复制！")),renderPlan(),renderHereView(),renderEat(),renderBudget(),renderChecklist();
