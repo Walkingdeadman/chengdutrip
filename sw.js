@@ -1,9 +1,9 @@
-const version = '20261229d';
+const version = '20261229e';
 const prefix = 'cd-2027-';
 const nameCache = prefix + version;
 const url = path => new URL(path, self.registration.scope).href;
 const home = url('./');
-const files = ['./','./manifest.webmanifest','./panda-180.png','./panda-192.png','./panda-512.png',
+const files = ['./','./manifest.webmanifest','./mei-180.png','./mei-192.png','./mei-512.png', ...['face','wave','walk','win'].map(x=>'./mei-'+x+'.webp'),
   ...['data.js','map-engine.js','ui.js','styles.css'].map(x=>'./'+x+'?v='+version)].map(url);
 self.oninstall = e => e.waitUntil((async()=>{
   const c = await caches.open(nameCache);
@@ -38,7 +38,7 @@ self.onfetch=e=>{
 };
 self.onpush=e=>e.waitUntil((async()=>{
   const m=e.data.json();
-  await self.registration.showNotification('小美随行 · '+m.title,{body:m.body,icon:url('panda-192.png'),tag:'trip-'+m.id,data:m.id});
+  await self.registration.showNotification('小美随行 · '+m.title,{body:m.body,icon:url('mei-192.png'),tag:'trip-'+m.id,data:m.id});
 })());
 self.onnotificationclick=e=>{
   e.notification.close();
