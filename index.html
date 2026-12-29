@@ -3,8 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./panda-180.png">
+<link rel="icon" href="./panda-192.png">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="trip-build" content="20261229c">
 <title>成都元旦3日 · 手机随身攻略</title>
-<link rel="stylesheet" href="./styles.css?v=20261229b" />
+<link rel="stylesheet" href="./styles.css?v=20261229c">
 </head>
 <body>
 <div class="app-shell">
@@ -35,6 +41,25 @@
 </div>
 <button class="hdr-btn" id="btn-share-wechat">发微信群</button>
 </header>
+<details id="trip-tools">
+<summary><span id="cache-note" aria-live="polite">正在准备离线攻略…</span><span>安装与提醒</span></summary>
+<div class="trip-inner">
+<div id="install-tip">浏览器菜单 → 安装应用或添加到桌面。iPhone 请用 Safari 分享 → 添加到主屏幕。首次从桌面打开时保持联网，等到「离线已就绪」。</div>
+<button id="install-trip" class="btn-mini primary" hidden>添加到桌面</button>
+<div class="trip-label">滚滚小闹钟 · 提前 10 分钟</div>
+<div id="trip-sample"></div>
+<div class="trip-row"><button id="trip-ics" class="btn-mini primary">导入日历</button><button id="trip-test" class="btn-mini">试一条通知</button></div>
+<div>没网也要提醒？导入日历后检查提醒权限。时间线勾选不会取消已导入的日程。</div>
+<details id="push-panel"><summary>订阅后台推送（试用）</summary>
+<p id="push-note">授权后生成加密配对码，私发给行程组织者在电脑上配对，收到确认通知才算成功。只订阅本次固定行程，与本机勾选独立。需要联网，和日历都开会重复提醒。</p>
+<div class="trip-row"><button id="trip-sub" class="btn-mini">获取配对码</button><button id="trip-off" class="btn-mini" hidden>取消订阅</button></div>
+<textarea id="trip-code" aria-label="加密配对码" readonly hidden></textarea>
+<button id="trip-copy" class="btn-mini primary" hidden>复制配对码</button>
+</details>
+<div id="trip-result" role="status"></div>
+</div>
+</details>
+<button id="trip-update" hidden>有新版攻略啦，点此更新 ↻</button>
 <!-- TAB 1: 行程 -->
 <section class="view active" id="view-plan">
 <div class="hotel-strip">
@@ -284,7 +309,7 @@
 <button class="btn-mini" id="btn-copy-timeline" style="min-height:42px;font-size:13px;">复制时间线发微信群</button>
 </div>
 <div style="font-size:11.5px;color:var(--slate-500);text-align:center;margin-top:8px;line-height:1.45;">
-网页关闭后无法后台弹窗，点「导入手机日历」即可在苹果/安卓日历收到准点闹钟提醒。
+日历默认提前 10 分钟提醒，导入后请检查闹钟设置。后台推送请到顶部「安装与提醒」配对。
 </div>
 </div>
 <!-- 原有行前清单面板 -->
@@ -330,9 +355,9 @@ window._AMapSecurityConfig = {
 securityJsCode: "46f827240029da6afe87e53606f603bb"
 };
 </script>
-<script src="https://webapi.amap.com/maps?v=2.0&key=a18af29ae8bd1d39e7e2171daf4943a5&plugin=AMap.Driving,AMap.Walking,AMap.Transfer,AMap.Geocoder,AMap.Geolocation"></script>
-<script src="./data.js?v=20261229b"></script>
-<script src="./map-engine.js?v=20261229b"></script>
-<script src="./ui.js?v=20261229b"></script>
+<script async src="https://webapi.amap.com/maps?v=2.0&key=a18af29ae8bd1d39e7e2171daf4943a5&plugin=AMap.Driving,AMap.Walking,AMap.Transfer,AMap.Geocoder,AMap.Geolocation"></script>
+<script src="./data.js?v=20261229c"></script>
+<script src="./map-engine.js?v=20261229c"></script>
+<script src="./ui.js?v=20261229c"></script>
 </body>
 </html>
