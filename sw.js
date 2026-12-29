@@ -1,4 +1,4 @@
-const version = '20261229c';
+const version = '20261229d';
 const prefix = 'cd-2027-';
 const nameCache = prefix + version;
 const url = path => new URL(path, self.registration.scope).href;
@@ -38,7 +38,7 @@ self.onfetch=e=>{
 };
 self.onpush=e=>e.waitUntil((async()=>{
   const m=e.data.json();
-  await self.registration.showNotification(m.title,{body:m.body,icon:url('panda-192.png'),tag:'trip-'+m.id,data:m.id});
+  await self.registration.showNotification('小美随行 · '+m.title,{body:m.body,icon:url('panda-192.png'),tag:'trip-'+m.id,data:m.id});
 })());
 self.onnotificationclick=e=>{
   e.notification.close();
