@@ -8,9 +8,9 @@
 <link rel="icon" href="./mei-192.png">
 <meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="trip-build" content="20261229f">
+<meta name="trip-build" content="20261229g">
 <title>小美随行 · 成都元旦三日游</title>
-<link rel="stylesheet" href="./styles.css?v=20261229f">
+<link rel="stylesheet" href="./styles.css?v=20261229g">
 </head>
 <body>
 <div class="app-shell">
@@ -88,6 +88,21 @@
 </div>
 <!-- REAL AMAP JS API 2.0 PANEL -->
 <div id="map-real-panel">
+<section id="route-panel" class="card" aria-label="小美路线规划">
+<div class="rt-line"><b>起</b><button id="rt-start" aria-expanded="false" aria-controls="rt-editor">宜必思酒店（默认）</button><button id="rt-change">改起点</button></div>
+<div id="rt-editor" hidden>
+<div class="rt-options"><button id="rt-gps">手机定位</button><button id="rt-pin">地图选点</button><button id="rt-hotel">酒店出发</button></div>
+<form id="rt-form"><input type="search" id="rt-q" aria-label="搜索起点" placeholder="输入地点或地址，如成都东站" maxlength="70" autocomplete="off"><button>搜索</button></form>
+<div id="rt-status" role="status"></div>
+<div id="rt-results"></div>
+</div>
+<div class="rt-line rt-to"><b>终</b><select aria-label="选择目的地" id="rt-end"></select></div>
+<div id="rt-modes" class="rt-options"><button data-travel="walk">步行<span>—</span></button><button data-travel="drive">驾车<span>—</span></button><button data-travel="transit">公交 / 地铁<span>—</span></button></div>
+<div id="rt-info" aria-live="polite"></div>
+<div id="rt-advice"></div>
+<div id="rt-actions"><button id="rt-retry">重新算路</button><a id="rt-native" target="_blank" rel="noopener">唤起高德导航 ↗</a></div>
+</section>
+<div id="rt-picking" hidden>拖动地图，让中心指针对准起点<button id="rt-cancel">取消</button><button id="rt-confirm">确认起点</button></div>
 <div class="seg-grid cols-5" id="lmap-filter">
 <button class="seg-btn active" data-lf="all" style="font-size:11.5px;">全部</button>
 <button class="seg-btn" data-lf="walk" style="font-size:11.5px;">步行圈</button>
@@ -99,6 +114,7 @@
 <div class="lmap-status-banner" id="lmap-status"></div>
 <div class="lmap-wrap">
 <div id="leaflet-map"></div>
+<svg id="rt-center" hidden viewBox="0 0 30 39" aria-hidden="true"><path d="M15 38Q1 22 1 15a14 14 0 0 1 28 0Q29 22 15 38Z" fill="#be123c" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>
 <div class="lmap-tools">
 <button class="lmap-fab" id="btn-lmap-locate">定位我</button>
 <button class="lmap-fab" id="btn-lmap-traffic">实时路况</button>
@@ -111,7 +127,7 @@
 <span><i class="leg-dot" style="background:#0F766E;"></i>必去场馆</span>
 <span><i class="leg-dot" style="background:#BE123C;"></i>美食/兔头</span>
 <span><i class="leg-dot" style="background:#B45309;"></i>酒吧/河畔</span>
-<span><i class="leg-dot" style="background:#2563EB;"></i>我的位置</span>
+<span><i class="leg-dot" style="background:#2563EB;"></i>路线起点</span>
 </div>
 <div class="spot-detail" id="lmap-detail"></div>
 </div>
@@ -124,7 +140,7 @@
 </div>
 </div>
 <!-- CUTE OFFLINE SVG MAP PANEL -->
-<div id="map-svg-panel" style="display:none;">
+<div id="map-svg-panel" style="display:none;"><div hidden id="offline-stop" class="rt-offline"></div>
 <div class="seg-grid" id="map-toggle">
 <button class="seg-btn active" data-map="core">宜必思步行圈（小美带路）</button>
 <button class="seg-btn" data-map="city">全城格局（汉中入城）</button>
@@ -329,8 +345,8 @@ securityJsCode: "46f827240029da6afe87e53606f603bb"
 };
 </script>
 <script async src="https://webapi.amap.com/maps?v=2.0&key=a18af29ae8bd1d39e7e2171daf4943a5&plugin=AMap.Driving,AMap.Walking,AMap.Transfer,AMap.Geocoder,AMap.Geolocation"></script>
-<script src="./data.js?v=20261229f"></script>
-<script src="./map-engine.js?v=20261229f"></script>
-<script src="./ui.js?v=20261229f"></script>
+<script src="./data.js?v=20261229g"></script>
+<script src="./map-engine.js?v=20261229g"></script>
+<script src="./ui.js?v=20261229g"></script>
 </body>
 </html>
