@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
 <title>成都元旦3日 · 手机随身攻略</title>
-<link rel="stylesheet" href="./styles.css?v=20261229a" />
+<link rel="stylesheet" href="./styles.css?v=20261229b" />
 </head>
 <body>
 <div class="app-shell">
@@ -55,7 +55,8 @@
 <button class="btn-mini primary" data-copy="成都市锦江区暑袜北三街20号 宜必思成都太古里春熙路酒店">复制地址</button>
 </div>
 <div class="alert-strip">
-<strong>今日(12/27)立刻抢：</strong>1/2 熊猫基地 3 张上午票已开售（¥55/人，带身份证原件）；<strong>四川科技馆仅门口拍照打卡，免抢票</strong>，下午直奔人民公园鹤鸣茶社喝盖碗茶 + 采耳！
+<strong>行前必盯（12/29起）：</strong>确认 1/2 熊猫基地 3 张上午票（¥55/人，科技馆免抢票），今晚顺手电联宜必思确认元旦免费停车；1/2 下午 <strong>16:30 记得线上取烤匠号</strong>！
+<button class="alert-strip-link" id="btn-jump-timeline">看时间线提醒 →</button>
 </div>
 <div class="seg-grid" id="plan-toggle">
 <button class="seg-btn active" data-plan="A">方案A · Day3自然醒</button>
@@ -235,12 +236,12 @@
 </div>
 </div>
 </section>
-<!-- TAB 6: 清单（带跟着进度往前跑的小熊猫） -->
+<!-- TAB 6: 时间节点提醒 & 清单（带跟着进度往前跑的小熊猫） -->
 <section class="view" id="view-check">
 <div class="card card-pad">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
-<strong style="font-size:15px;">3人行前准备进度</strong>
-<span style="font-size:13px;font-weight:700;color:var(--teal-700);" id="chk-count">0 / 8</span>
+<strong style="font-size:15px;" id="chk-stage-title">时间节点提醒进度</strong>
+<span style="font-size:13px;font-weight:700;color:var(--teal-700);" id="chk-count">0 / 19</span>
 </div>
 <div class="chk-progress-stage">
 <div class="chk-runner" id="chk-runner">
@@ -261,10 +262,36 @@
 </div>
 <div class="b-track"><div class="b-fill" id="chk-bar" style="width:0%;"></div></div>
 </div>
-<div id="chk-msg" style="font-size:12px;color:var(--slate-500);margin-top:8px;">每勾选一项，小滚滚就往成都迈进一步~</div>
+<div id="chk-msg" style="font-size:12px;color:var(--slate-500);margin-top:8px;">按时间线一项项打卡，不漏任何预订/取号节点~</div>
 </div>
+<div class="seg-grid" id="check-mode-toggle">
+<button class="seg-btn active" data-cm="timeline">时间线提醒</button>
+<button class="seg-btn" data-cm="checklist">行前清单</button>
+</div>
+<!-- 时间线提醒面板 -->
+<div id="tl-panel">
+<div id="tl-next-banner"></div>
+<div class="chip-row" id="tl-filter-chips">
+<button class="chip-btn active" data-tlf="all">全部节点</button>
+<button class="chip-btn" data-tlf="pre">行前(12/29–31)</button>
+<button class="chip-btn" data-tlf="d1">1/1</button>
+<button class="chip-btn" data-tlf="d2">1/2</button>
+<button class="chip-btn" data-tlf="d3">1/3</button>
+</div>
+<div id="tl-list"></div>
+<div class="tl-btn-row">
+<button class="btn-mini primary" id="btn-export-ics" style="min-height:42px;font-size:13px;">导入手机日历 (.ics)</button>
+<button class="btn-mini" id="btn-copy-timeline" style="min-height:42px;font-size:13px;">复制时间线发微信群</button>
+</div>
+<div style="font-size:11.5px;color:var(--slate-500);text-align:center;margin-top:8px;line-height:1.45;">
+网页关闭后无法后台弹窗，点「导入手机日历」即可在苹果/安卓日历收到准点闹钟提醒。
+</div>
+</div>
+<!-- 原有行前清单面板 -->
+<div id="chk-panel" style="display:none;">
 <div class="card" id="chk-list"></div>
-<button class="btn-mini primary" id="btn-share-wechat-2" style="width:100%;min-height:44px;font-size:14px;">
+</div>
+<button class="btn-mini primary" id="btn-share-wechat-2" style="width:100%;min-height:44px;font-size:14px;margin-top:12px;">
 一键复制极简文字攻略（直接粘贴发微信群）
 </button>
 </section>
@@ -293,7 +320,7 @@
 </button>
 <button class="tab-btn" data-tab="check">
 <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-<span>清单</span>
+<span>提醒</span>
 </button>
 </nav>
 </div>
@@ -304,8 +331,8 @@ securityJsCode: "46f827240029da6afe87e53606f603bb"
 };
 </script>
 <script src="https://webapi.amap.com/maps?v=2.0&key=a18af29ae8bd1d39e7e2171daf4943a5&plugin=AMap.Driving,AMap.Walking,AMap.Transfer,AMap.Geocoder,AMap.Geolocation"></script>
-<script src="./data.js?v=20261229a"></script>
-<script src="./map-engine.js?v=20261229a"></script>
-<script src="./ui.js?v=20261229a"></script>
+<script src="./data.js?v=20261229b"></script>
+<script src="./map-engine.js?v=20261229b"></script>
+<script src="./ui.js?v=20261229b"></script>
 </body>
 </html>
