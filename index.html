@@ -8,9 +8,9 @@
 <link rel="icon" href="./mei-192.png">
 <meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="trip-build" content="20261231e">
+<meta name="trip-build" content="20261231f">
 <title>小美随行 · 成都元旦三日游</title>
-<link rel="stylesheet" href="./styles.css?v=20261231e">
+<link rel="stylesheet" href="./styles.css?v=20261231f">
 </head>
 <body>
 <div class="app-shell">
@@ -231,8 +231,13 @@
 <div id="eat-subfilter"></div>
 <div id="eat-list"></div>
 </section>
-<!-- TAB 5: 自驾与AA预算 -->
+<!-- TAB 5: 自驾与AA预算 / 记账结算 -->
 <section class="view" id="view-drive">
+<div class="seg-grid" id="drive-mode-toggle">
+<button class="seg-btn active" data-dm="budget">AA 预算参考</button>
+<button class="seg-btn" data-dm="ledger">记账结算</button>
+</div>
+<div id="drive-budget-panel">
 <div class="sec-kicker"><span>3人剩余 AA 预算（不含已订宜必思房费）</span></div>
 <div class="card card-pad">
 <div class="seg-grid" id="bar-tier-toggle">
@@ -272,6 +277,41 @@
 <div class="rule-item">
 <div class="rule-t">4. 3人醒酒红线 &amp; 成都 1 月穿衣</div>
 <div class="rule-d">因为 1/3 需在 11:30 前后发车，<strong>1/2 晚次日司机建议选无酒精饮品</strong>，不按停杯时长判断是否能开车。成都 1 月 3–10℃ 湿冷，带羽绒服/大衣 + 围巾 + 运动鞋。</div>
+</div>
+</div>
+</div>
+<!-- 记账结算面板 -->
+<div id="drive-ledger-panel" style="display:none;">
+<div id="exp-summary"></div>
+<details class="card here-more" id="exp-names-details" style="margin-bottom:10px;">
+<summary>修改成员昵称（3人）</summary>
+<div style="padding:10px 12px;">
+<div class="exp-names-row" id="exp-names-row"></div>
+<div style="font-size:11.5px;color:var(--slate-500);">改完自动保存在当前手机浏览器，离线也可用。</div>
+</div>
+</details>
+<div class="card card-pad" style="margin-bottom:10px;">
+<div style="font-size:13px;font-weight:700;color:var(--slate-800);margin-bottom:8px;">+ 新增开销条目</div>
+<div class="exp-add-form">
+<input class="exp-input" id="exp-new-title" type="text" placeholder="例如：买特产、咖啡、停车费…" />
+<div class="exp-cols" id="exp-new-amounts"></div>
+<div style="display:flex;gap:8px;align-items:center;">
+<button class="exp-mode-btn aa" id="exp-new-split" type="button" data-split="aa" style="min-height:38px;padding:6px 10px;font-size:12px;">3人平摊</button>
+<button class="btn-mini primary" id="exp-add-btn" type="button" style="flex:1;">添加条目</button>
+</div>
+</div>
+</div>
+<div class="sec-kicker">
+<span>按条目填写每人实付金额（自动保存计算）</span>
+<span id="exp-count-tag">0 项有支出</span>
+</div>
+<div class="card" id="exp-list"></div>
+<div class="tl-btn-row">
+<button class="btn-mini primary" id="btn-exp-copy" style="min-height:42px;font-size:13px;">复制结算明细发微信群</button>
+<button class="btn-mini" id="btn-exp-clear" style="min-height:42px;font-size:13px;">清空全部金额</button>
+</div>
+<div style="font-size:11.5px;color:var(--slate-500);text-align:center;margin-top:8px;line-height:1.45;">
+账单仅保存在本机浏览器，建议每次记完点「复制结算明细」发群留底。
 </div>
 </div>
 </section>
@@ -357,8 +397,8 @@ securityJsCode: "46f827240029da6afe87e53606f603bb"
 };
 </script>
 <script async src="https://webapi.amap.com/maps?v=2.0&key=a18af29ae8bd1d39e7e2171daf4943a5&plugin=AMap.Driving,AMap.Walking,AMap.Transfer,AMap.Geocoder,AMap.Geolocation"></script>
-<script src="./data.js?v=20261231e"></script>
-<script src="./map-engine.js?v=20261231e"></script>
-<script src="./ui.js?v=20261231e"></script>
+<script src="./data.js?v=20261231f"></script>
+<script src="./map-engine.js?v=20261231f"></script>
+<script src="./ui.js?v=20261231f"></script>
 </body>
 </html>
