@@ -8,9 +8,9 @@
 <link rel="icon" href="./mei-192.png">
 <meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="trip-build" content="20261231a">
+<meta name="trip-build" content="20261231b">
 <title>小美随行 · 成都元旦三日游</title>
-<link rel="stylesheet" href="./styles.css?v=20261231a">
+<link rel="stylesheet" href="./styles.css?v=20261231b">
 </head>
 <body>
 <div class="app-shell">
@@ -28,7 +28,7 @@
 <button class="hdr-btn" id="btn-share-wechat">发微信群</button>
 </header>
 <details id="trip-tools">
-<summary><span id="cache-note" aria-live="polite">正在准备离线攻略…</span><span>安装与提醒</span></summary>
+<summary><span><span id="cache-note" aria-live="polite">正在准备离线攻略…</span><span id="trip-ver"></span></span><span>安装与提醒</span></summary>
 <div class="trip-inner">
 <div id="install-tip">浏览器菜单 → 安装应用或添加到桌面。iPhone 请用 Safari 分享 → 添加到主屏幕。首次从桌面打开时保持联网，等到「离线已就绪」。</div>
 <button id="install-trip" class="btn-mini primary" hidden>添加到桌面</button>
@@ -59,20 +59,23 @@
 </svg>
 </div>
 <div style="min-width:0;">
-<div class="hotel-title">已订：宜必思·太古里春熙路（三人间）</div>
-<div class="hotel-addr">暑袜北三街 20 号 · 免费停车/充电桩</div>
+<div class="hotel-title">已订：宜必思·太古里春熙路</div>
+<div class="hotel-addr">暑袜北三街20号 · 免费停车</div>
 </div>
 </div>
 <button class="btn-mini primary" data-copy="成都市锦江区暑袜北三街20号 宜必思成都太古里春熙路酒店">复制地址</button>
 </div>
-<div class="alert-strip">
+<div class="alert-strip" id="plan-alert-strip">
 <strong>行前必盯：</strong>确认 3 张熊猫基地上午票/观光车、酒店停车。1/2 <strong>11:00 出园前电话问午餐等位</strong>，16:30 看 IFS 烤匠放号与排队（节假日以现场为主）。
 <button class="alert-strip-link" id="btn-jump-timeline">看时间线提醒 →</button>
+<button class="alert-close" id="btn-close-alert" aria-label="收起提示">×</button>
 </div>
-<div style="margin:12px 0 6px;font-size:13px;font-weight:700">1 月 2 日午餐 · 只切换这一餐</div>
+<div id="plan-lunch-wrap" style="display:none;">
+<div style="margin:6px 0 6px;font-size:12.5px;font-weight:700;color:var(--slate-700);">1 月 2 日午餐 · 只切换这一餐</div>
 <div class="seg-grid" id="plan-toggle">
 <button class="seg-btn active" data-plan="A">A · 乔一乔北城天街</button>
 <button class="seg-btn" data-plan="B">B · 马旺子备选</button>
+</div>
 </div>
 <div class="seg-grid cols-3" id="day-toggle">
 <button class="seg-btn active" data-day="0">Day 1 · 1/1晚</button>
@@ -115,6 +118,10 @@
 <div class="lmap-status-banner" id="lmap-status"></div>
 <div class="lmap-wrap">
 <div id="leaflet-map"></div>
+<div class="map-empty-hint" id="lmap-empty">
+<div>高德地图加载中 · 离线看手绘版</div>
+<button class="btn-mini primary" type="button" onclick="switchMapEngine('svg')">切到手绘离线地图</button>
+</div>
 <svg id="rt-center" hidden viewBox="0 0 30 39" aria-hidden="true"><path d="M15 38Q1 22 1 15a14 14 0 0 1 28 0Q29 22 15 38Z" fill="#be123c" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>
 <div class="lmap-tools">
 <button class="lmap-fab" id="btn-lmap-locate">定位我</button>
@@ -175,6 +182,10 @@
 <div class="here-map-card" id="here-map-card">
 <div class="here-map-wrap">
 <div id="here-mini-map"></div>
+<div class="map-empty-hint" id="hmap-empty">
+<div>高德小地图加载中 · 离线看点位</div>
+<button class="btn-mini primary" type="button" onclick="switchTab('map');switchMapEngine('svg')">打开手绘离线地图</button>
+</div>
 <div class="here-map-pill" id="here-map-pill">高德联动小地图 · 加载中...</div>
 <div class="lmap-tools">
 <button class="lmap-fab" id="btn-hmap-me">看我</button>
@@ -346,8 +357,8 @@ securityJsCode: "46f827240029da6afe87e53606f603bb"
 };
 </script>
 <script async src="https://webapi.amap.com/maps?v=2.0&key=a18af29ae8bd1d39e7e2171daf4943a5&plugin=AMap.Driving,AMap.Walking,AMap.Transfer,AMap.Geocoder,AMap.Geolocation"></script>
-<script src="./data.js?v=20261231a"></script>
-<script src="./map-engine.js?v=20261231a"></script>
-<script src="./ui.js?v=20261231a"></script>
+<script src="./data.js?v=20261231b"></script>
+<script src="./map-engine.js?v=20261231b"></script>
+<script src="./ui.js?v=20261231b"></script>
 </body>
 </html>
