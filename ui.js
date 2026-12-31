@@ -335,7 +335,7 @@ function updateSimChipsUI(){document.querySelectorAll("#sim-chips .chip-btn").fo
           </div>
         `}).join(""),updateCheckProgress(checked.size,CHECKLIST.length,!1),el.querySelectorAll(".chk-item").forEach(row=>{row.addEventListener("click",()=>{const id=row.dataset.cid;checked.has(id)?checked.delete(id):checked.add(id);try{localStorage.setItem("cd_mobile_chk",JSON.stringify([...checked]))}catch{}renderChecklist()})})}document.querySelectorAll("#check-mode-toggle .seg-btn").forEach(btn=>{btn.addEventListener("click",()=>{checkViewMode=btn.dataset.cm,renderChecklist()})}),document.querySelectorAll("#tl-filter-chips .chip-btn").forEach(btn=>{btn.addEventListener("click",()=>{tlFilter=btn.dataset.tlf,document.querySelectorAll("#tl-filter-chips .chip-btn").forEach(b=>b.classList.toggle("active",b===btn)),renderTimeline()})}),document.getElementById("btn-export-ics").addEventListener("click",exportTimelineICS),document.getElementById("btn-copy-timeline").addEventListener("click",()=>copyText(buildTimelineWechatText(),"时间节点提醒清单已复制！")),document.getElementById("btn-jump-timeline").addEventListener("click",()=>{checkViewMode="timeline",switchTab("check")});const wechatText=()=>`【小美随行 · 成都元旦3人自驾攻略｜1/1–1/3】
 在线手机版（带真实地图+实时定位）：https://walkingdeadman.github.io/chengdutrip/
-汉中 ⇄ 成都（G5京昆约460km/6h，单程过路费¥215）
+汉中 ⇄ 成都（G5京昆约460km，广绵扩容12/31 24:00试运行免费，原估¥215实际会更低；初期补能有限请在汉中/广元/成都提前加油充电）
 已订：宜必思成都太古里春熙路店（三人间）
 地址：锦江区暑袜北三街20号（配免费停车/充电桩）
 
