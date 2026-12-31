@@ -65,6 +65,7 @@ function updateSimChipsUI(){document.querySelectorAll("#sim-chips .chip-btn").fo
             <button class="btn-mini" data-copy="${nextPoi.copy}">复制地址</button>
             ${nextTel?`<a class="btn-mini" href="tel:${nextTel}">拨号</a>`:""}
           </div>
+          ${renderStopGuide(nextPoi.id)}
         </div>
       `,bindCopyButtons(nextCard),document.getElementById("btn-skip-next").addEventListener("click",()=>{manualNextOffset+=1,hereRouteMode="auto",renderHereView()}),nextCard.querySelectorAll("[data-rmode]").forEach(box=>{box.addEventListener("click",()=>{hereRouteMode=box.dataset.rmode,renderHereView()})});const mapBtn=document.getElementById("btn-next-onmap");mapBtn&&(mapBtn.onclick=()=>jumpToPoiOnMap(nextPoi.id,{taxi:"drive",metro:"transit",walk:"walk"}[hereRouteMode]||"auto"));const advices=buildSmartAdvice(pos,nearest,nearestKm,nextItem,nextPoi,nextKm,eta);document.getElementById("here-advice-list").innerHTML=advices.map(a=>`
         <div class="advice-item">
@@ -129,6 +130,7 @@ function updateSimChipsUI(){document.querySelectorAll("#sim-chips .chip-btn").fo
                 ${pandaSw}
                 <div class="stop-desc">${desc}</div>
                 ${tip?`<div class="stop-tip ${s.warn?"warn":""}">${tip}</div>`:""}
+                ${renderStopGuide(s.poiId)}
                 ${actions}
               </div>
             `}).join("")}
