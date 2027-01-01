@@ -1,4 +1,4 @@
-const version = '20270101a';
+const version = '20270101b';
 const prefix = 'cd-2027-';
 const nameCache = prefix + version;
 const url = path => new URL(path, self.registration.scope).href;
